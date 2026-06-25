@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentPage
+    x:Class="CvSU.Ais.Desktop.Views.LoginPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:CvSU.Ais.Desktop.ViewModels"
+    x:DataType="vm:LoginViewModel"
+    Shell.NavBarIsVisible="False"
+    BackgroundColor="{StaticResource Brand}">
+
+    <!-- Subtle vertical gradient over the slate brand so the card reads as elevated. -->
+    <ContentPage.Background>
+        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+            <GradientStop Color="#1E293B" Offset="0.0" />
+            <GradientStop Color="#334155" Offset="0.55" />
+            <GradientStop Color="#0F172A" Offset="1.0" />
+        </LinearGradientBrush>
+    </ContentPage.Background>
+
+    <Grid>
+        <!-- The sign-in card. Animated in from code-behind (fade + scale + rise). -->
+        <Border x:Name="Card"
+                HorizontalOptions="Center" VerticalOptions="Center"
+                WidthRequest="420" Padding="36,40"
+                BackgroundColor="{StaticResource Surface}"
+                StrokeThickness="0"
+                Opacity="0">
+            <Border.StrokeShape>
+                <RoundRectangle CornerRadius="18" />
+            </Border.StrokeShape>
+            <Border.Shadow>
+                <Shadow Brush="#000000" Opacity="0.35" Radius="40" Offset="0,18" />
+            </Border.Shadow>
+
+            <VerticalStackLayout Spacing="6">
+
+                <!-- Brand mark: a blue rounded badge with the AIS monogram, gently pulsing. -->
+                <Border x:Name="Badge"
+                        HorizontalOptions="Center"
+                        WidthRequest="64" HeightRequest="64"
+                        BackgroundColor="{StaticResource Primary}"
+                        StrokeThickness="0">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="16" />
+                    </Border.StrokeShape>
+                    <Label Text="AIS" TextColor="White" FontSize="22" FontAttributes="Bold"
+                           HorizontalOptions="Center" VerticalOptions="Center" />
+                </Border>
+
+                <Label Text="CvSU Accounting Information System"
+                       HorizontalTextAlignment="Center"
+                       FontSize="19" FontAttributes="Bold"
+                       TextColor="{StaticResource TextColor}"
+                       Margin="0,18,0,0" />
+
+                <Label Text="Cavite State University — ICTO"
+                       HorizontalTextAlignment="Center"
+                       FontSize="13"
+                       TextColor="{StaticResource Muted}" />
+
+                <!-- Sign-in actions (idle state). Google shows only when Frappe has a Google
+                     Social Login Key configured; Frappe username/password is always available. -->
+                <VerticalStackLayout Spacing="10" Margin="0,28,0,0" IsVisible="{Binding IsIdle}">
+                    <Button Text="Sign in with Google through Frappe"
+                            Command="{Binding SignInWithGoogleCommand}"
+                            IsVisible="{Binding GoogleAvailable}"
+                            BackgroundColor="{StaticResource Primary}"
+                            TextColor="White"
+                            FontAttributes="Bold"
+                            CornerRadius="10"
+                            HeightRequest="48" />
+
+                    <Button Text="Sign in with Frappe"
+                            Command="{Binding SignInWithFrappeCommand}"
+                            BackgroundColor="{StaticResource Primary}"
+                            TextColor="White"
+                            FontAttributes="Bold"
+                            CornerRadius="10"
+                            HeightRequest="48" />
+
+                    <Button Text="Continue in dev mode"
+                            Command="{Binding ContinueInDevModeCommand}"
+                            BackgroundColor="Transparent"
+                            TextColor="{StaticResource Muted}"
+                            FontSize="12"
+                            HeightRequest="32" />
+                </VerticalStackLayout>
+
+                <!-- Error banner (sign-in failed / cancelled) -->
+                <Label Text="{Binding Error}" IsVisible="{Binding HasError}"
+                       TextColor="#B91C1C" FontSize="12" HorizontalTextAlignment="Center"
+                       Margin="0,10,0,0" />
+
+                <!-- Busy state: spinner + status, swapped in for the buttons -->
+                <HorizontalStackLayout HorizontalOptions="Center" Spacing="10"
+                                       IsVisible="{Binding IsBusy}"
+                                       Margin="0,28,0,0" HeightRequest="48">
+                    <ActivityIndicator IsRunning="{Binding IsBusy}" Color="{StaticResource Primary}"
+                                       WidthRequest="22" HeightRequest="22" VerticalOptions="Center" />
+                    <Label Text="{Binding Status}" VerticalOptions="Center"
+                           TextColor="{StaticResource Muted}" FontSize="14" />
+                </HorizontalStackLayout>
+
+                <Label Text="Authentication is provided by Frappe. Your access is governed by your AIS roles."
+                       HorizontalTextAlignment="Center"
+                       FontSize="11"
+                       TextColor="{StaticResource Muted}"
+                       Margin="0,16,0,0" />
+
+            </VerticalStackLayout>
+        </Border>
+
+        <!-- Footer version/brand line -->
+        <Label Text="CvSU AIS Desktop"
+               HorizontalOptions="Center" VerticalOptions="End"
+               Margin="0,0,0,18"
+               FontSize="11" TextColor="#64748B" />
+    </Grid>
+
+</ContentPage>

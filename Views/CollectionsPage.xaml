@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:CvSU.Ais.Desktop.ViewModels"
+             xmlns:c="clr-namespace:CvSU.Ais.Contracts;assembly=CvSU.Ais.Contracts"
+             xmlns:controls="clr-namespace:CvSU.Ais.Desktop.Controls"
+             x:Class="CvSU.Ais.Desktop.Views.CollectionsPage"
+             x:DataType="vm:CollectionsViewModel"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="{StaticResource PageBg}"
+             Title="Collections">
+    <Grid RowDefinitions="Auto,*">
+        <controls:AppHeader Grid.Row="0" />
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="16" Spacing="12">
+
+                <Label Text="Collections — Official Receipts" FontSize="20" FontAttributes="Bold" />
+
+                <!-- Offline / pending-sync banner -->
+                <Border Padding="8" StrokeShape="RoundRectangle 6"
+                        BackgroundColor="#EFF6FF" Stroke="#BFDBFE">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Grid.Column="0" Text="{Binding PendingSummary}" FontSize="12"
+                               TextColor="#1E40AF" VerticalOptions="Center" />
+                        <Button Grid.Column="1" Text="Sync now" Padding="10,2" FontSize="12"
+                                Command="{Binding SyncCommand}" />
+                    </Grid>
+                </Border>
+
+                <Border IsVisible="{Binding HasStaleNotice}" Padding="8"
+                        BackgroundColor="#FFF8E1" Stroke="#FFE082" StrokeShape="RoundRectangle 6">
+                    <Label Text="{Binding StaleNotice}" TextColor="#8D6E00" FontSize="11" />
+                </Border>
+                <Border IsVisible="{Binding HasError}" Padding="8"
+                        BackgroundColor="#FDECEA" Stroke="#F5C2BE" StrokeShape="RoundRectangle 6">
+                    <Label Text="{Binding Error}" TextColor="#B71C1C" FontSize="12" />
+                </Border>
+                <Border IsVisible="{Binding HasMessage}" Padding="8"
+                        BackgroundColor="#E8F5E9" Stroke="#A5D6A7" StrokeShape="RoundRectangle 6">
+                    <Label Text="{Binding Message}" TextColor="#1B5E20" FontSize="12" />
+                </Border>
+
+                <!-- New-receipt form -->
+                <Border Padding="14" BackgroundColor="{StaticResource Surface}"
+                        Stroke="{StaticResource BorderColor}" StrokeShape="RoundRectangle 10">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="Record a collection" FontAttributes="Bold" FontSize="14" />
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="10" RowDefinitions="Auto,Auto" RowSpacing="10">
+                            <VerticalStackLayout Grid.Row="0" Grid.Column="0" Spacing="2">
+                                <Label Text="Payor" FontSize="11" TextColor="{StaticResource Muted}" />
+                                <Entry Text="{Binding Payor}" Placeholder="Name of payor" />
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Grid.Row="0" Grid.Column="1" Spacing="2">
+                                <Label Text="Amount paid" FontSize="11" TextColor="{StaticResource Muted}" />
+                                <Entry Text="{Binding AmountPaid}" Keyboard="Numeric" Placeholder="0.00" />
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Grid.Row="1" Grid.Column="0" Spacing="2">
+                                <Label Text="Mode of payment" FontSize="11" TextColor="{StaticResource Muted}" />
+                                <Picker ItemsSource="{Binding Modes}" SelectedItem="{Binding Mode}" />
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Grid.Row="1" Grid.Column="1" Spacing="2">
+                                <Label Text="Fund cluster" FontSize="11" TextColor="{StaticResource Muted}" />
+                                <Picker ItemsSource="{Binding FundClusters}" SelectedItem="{Binding FundCluster}" />
+                            </VerticalStackLayout>
+                        </Grid>
+                        <Button Text="Issue Receipt" Command="{Binding RecordCommand}"
+                                BackgroundColor="{StaticResource Primary}" TextColor="White"
+                                FontAttributes="Bold" CornerRadius="8" HeightRequest="44" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Pending Sync (offline-captured, not yet numbered) -->
+                <Label Text="Pending Sync" FontAttributes="Bold" FontSize="13"
+                       IsVisible="{Binding HasPending}" />
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Pending}" Spacing="6"
+                                     IsVisible="{Binding HasPending}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="c:RecordReceiptRequest">
+                            <Border Padding="10" BackgroundColor="#FFFBEB" Stroke="#FDE68A" StrokeShape="RoundRectangle 6">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <Label Grid.Column="0" VerticalOptions="Center" FontSize="13"
+                                           Text="{Binding Payor}" />
+                                    <Label Grid.Column="1" VerticalOptions="Center" FontSize="13" FontAttributes="Bold"
+                                           Text="{Binding AmountPaid, StringFormat='₱{0:N2}'}" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+
+                <!-- Issued receipts -->
+                <Label Text="Issued Receipts" FontAttributes="Bold" FontSize="13" />
+                <CollectionView ItemsSource="{Binding Receipts}" HeightRequest="320">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="c:ReceiptView">
+                            <Border Padding="10" Margin="0,0,0,6"
+                                    BackgroundColor="{StaticResource Surface}"
+                                    Stroke="{StaticResource BorderColor}" StrokeShape="RoundRectangle 6">
+                                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                                    <Label Grid.Column="0" Text="{Binding OrNumber}" FontAttributes="Bold"
+                                           FontSize="13" VerticalOptions="Center" />
+                                    <Label Grid.Column="1" Text="{Binding Payor}" FontSize="13"
+                                           TextColor="{StaticResource Muted}" VerticalOptions="Center" />
+                                    <Label Grid.Column="2" Text="{Binding AmountPaid, StringFormat='₱{0:N2}'}"
+                                           FontAttributes="Bold" FontSize="13" VerticalOptions="Center" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>

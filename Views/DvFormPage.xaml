@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:CvSU.Ais.Desktop.ViewModels"
+             x:Class="CvSU.Ais.Desktop.Views.DvFormPage"
+             x:DataType="vm:DvFormViewModel"
+             BackgroundColor="{StaticResource PageBg}"
+             Title="Disbursement Voucher">
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="10" MaximumWidthRequest="560" HorizontalOptions="Start">
+
+            <Label Text="{Binding Heading}" FontSize="20" FontAttributes="Bold" />
+            <Label TextColor="Gray" FontSize="12"
+                   Text="The encoder is recorded from your acting identity. The server validates the budget line and certifications." />
+
+            <Border IsVisible="{Binding HasError}" Padding="10"
+                    BackgroundColor="#FDECEA" Stroke="#F5C2BE" StrokeShape="RoundRectangle 6">
+                <Label Text="{Binding Error}" TextColor="#B71C1C" />
+            </Border>
+
+            <!-- Fiscal year is fixed by the DV number once created, so it is shown only on create. -->
+            <VerticalStackLayout IsVisible="{Binding IsCreate}" Spacing="10">
+                <Label Text="Fiscal Year" FontSize="12" TextColor="Gray" />
+                <Entry Text="{Binding Request.FiscalYear}" Keyboard="Numeric" />
+            </VerticalStackLayout>
+
+            <Label Text="DV Type" FontSize="12" TextColor="Gray" />
+            <Picker ItemsSource="{Binding DvTypes}" SelectedItem="{Binding Request.DvType}" />
+
+            <Label Text="Gross Amount" FontSize="12" TextColor="Gray" />
+            <Entry Text="{Binding Request.Amount}" Keyboard="Numeric" />
+
+            <Label Text="Tax Withheld (EWT)" FontSize="12" TextColor="Gray" />
+            <Entry Text="{Binding Request.TaxWithheld}" Keyboard="Numeric" />
+
+            <Label Text="Funding Source (UACS)" FontSize="12" TextColor="Gray" />
+            <Picker ItemsSource="{Binding FundingSources}" SelectedItem="{Binding Request.FundingSourceCode}" />
+
+            <Label Text="PAP Code" FontSize="12" TextColor="Gray" />
+            <Entry Text="{Binding Request.PapCode}" />
+
+            <Label Text="Location Code" FontSize="12" TextColor="Gray" />
+            <Entry Text="{Binding Request.LocationCode}" />
+
+            <Label Text="Expense Class" FontSize="12" TextColor="Gray" />
+            <Picker ItemsSource="{Binding ExpenseClasses}" SelectedItem="{Binding Request.ExpenseClass}" />
+
+            <Label Text="Object Account Code (RCA)" FontSize="12" TextColor="Gray" />
+            <Entry Text="{Binding Request.ObjectAccountCode}" />
+
+            <Label TextColor="Gray" FontSize="11"
+                   Text="Certifications (Budget, Internal Audit, End-user, Accountant, Supply/Property) are recorded separately by each responsible officer after the DV is created." />
+
+            <BoxView HeightRequest="1" Color="#E0E0E0" Margin="0,4" />
+
+            <HorizontalStackLayout Spacing="8">
+                <Button Text="{Binding SaveLabel}" Command="{Binding SaveCommand}" />
+                <Button Text="Cancel" BackgroundColor="#9E9E9E" Command="{Binding CancelCommand}" />
+                <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}"
+                                   HeightRequest="20" WidthRequest="20" VerticalOptions="Center" />
+            </HorizontalStackLayout>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

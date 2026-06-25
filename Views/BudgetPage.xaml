@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:CvSU.Ais.Desktop.ViewModels"
+             xmlns:c="clr-namespace:CvSU.Ais.Contracts;assembly=CvSU.Ais.Contracts"
+             xmlns:controls="clr-namespace:CvSU.Ais.Desktop.Controls"
+             x:Class="CvSU.Ais.Desktop.Views.BudgetPage"
+             x:Name="Page"
+             x:DataType="vm:BudgetViewModel"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="{StaticResource PageBg}"
+             Title="Budget Registry">
+    <Grid RowDefinitions="Auto,*">
+    <controls:AppHeader Grid.Row="0" />
+    <ScrollView Grid.Row="1">
+        <VerticalStackLayout Padding="16" Spacing="12" MaximumWidthRequest="720" HorizontalOptions="Start">
+
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <Label Grid.Column="0" Text="Budget Registry" FontSize="20" FontAttributes="Bold" VerticalOptions="Center" />
+                <ActivityIndicator Grid.Column="1" IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}"
+                                   HeightRequest="18" WidthRequest="18" VerticalOptions="Center" />
+            </Grid>
+
+            <Border IsVisible="{Binding HasStaleNotice}" Padding="8"
+                    BackgroundColor="#FFF8E1" Stroke="#FFE082" StrokeShape="RoundRectangle 6">
+                <Label Text="{Binding StaleNotice}" TextColor="#8D6E00" FontSize="11" />
+            </Border>
+            <Border IsVisible="{Binding HasError}" Padding="10"
+                    BackgroundColor="#FDECEA" Stroke="#F5C2BE" StrokeShape="RoundRectangle 6">
+                <Label Text="{Binding Error}" TextColor="#B71C1C" />
+            </Border>
+            <Border IsVisible="{Binding HasMessage}" Padding="10"
+                    BackgroundColor="#E8F5E9" Stroke="#A5D6A7" StrokeShape="RoundRectangle 6">
+                <Label Text="{Binding Message}" TextColor="#1B5E20" />
+            </Border>
+
+            <!-- New appropriation (collapsible) -->
+            <Button Text="New Appropriation ▾" Padding="12,4" HorizontalOptions="Start"
+                    Command="{Binding ToggleNewAppropriationCommand}" />
+            <Border IsVisible="{Binding NewAppropriationOpen}" Padding="12"
+                    Stroke="#D0D0D0" StrokeShape="RoundRectangle 8" BackgroundColor="White">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Fiscal Year" FontSize="12" TextColor="Gray" />
+                    <Entry Text="{Binding NewAppropriation.FiscalYear}" Keyboard="Numeric" />
+                    <Label Text="Funding Source (UACS)" FontSize="12" TextColor="Gray" />
+                    <Picker ItemsSource="{Binding FundingSources}" SelectedItem="{Binding NewAppropriation.FundingSourceCode}" />
+                    <Label Text="PAP Code" FontSize="12" TextColor="Gray" />
+                    <Entry Text="{Binding NewAppropriation.PapCode}" />
+                    <Label Text="Location Code" FontSize="12" TextColor="Gray" />
+                    <Entry Text="{Binding NewAppropriation.LocationCode}" />
+                    <Label Text="Expense Class" FontSize="12" TextColor="Gray" />
+                    <Picker ItemsSource="{Binding ExpenseClasses}" SelectedItem="{Binding NewAppropriation.ExpenseClass}" />
+                    <Label Text="Object Account Code (RCA)" FontSize="12" TextColor="Gray" />
+                    <Entry Text="{Binding NewAppropriation.ObjectAccountCode}" />
+                    <Label Text="Final Appropriation" FontSize="12" TextColor="Gray" />
+                    <Entry Text="{Binding NewAppropriation.FinalAppropriation}" Keyboard="Numeric" />
+                    <Button Text="Create Appropriation" HorizontalOptions="Start"
+                            Command="{Binding CreateAppropriationCommand}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Appropriations (tap to select for allotment) -->
+            <Label Text="Appropriations" FontAttributes="Bold" />
+            <Grid ColumnDefinitions="2*,*,*,*" Padding="0,2">
+                <Label Grid.Column="0" Text="ID" FontSize="11" FontAttributes="Bold" />
+                <Label Grid.Column="1" Text="Final" FontSize="11" FontAttributes="Bold" HorizontalTextAlignment="End" />
+                <Label Grid.Column="2" Text="Allotted" FontSize="11" FontAttributes="Bold" HorizontalTextAlignment="End" />
+                <Label Grid.Column="3" Text="Unallotted" FontSize="11" FontAttributes="Bold" HorizontalTextAlignment="End" />
+            </Grid>
+            <BoxView HeightRequest="1" Color="#E0E0E0" />
+            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Appropriations}" Spacing="0">
+                <BindableLayout.EmptyView>
+                    <Label Text="No appropriations." TextColor="Gray" Margin="0,8" />
+                </BindableLayout.EmptyView>
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="c:AppropriationView">
+                        <Grid ColumnDefinitions="2*,*,*,*" Padding="0,4">
+                            <Label Grid.Column="0" Text="{Binding Id}" FontSize="12" />
+                            <Label Grid.Column="1" Text="{Binding FinalAppropriation, StringFormat='{0:N2}'}" FontSize="12" HorizontalTextAlignment="End" />
+                            <Label Grid.Column="2" Text="{Binding Allotted, StringFormat='{0:N2}'}" FontSize="12" HorizontalTextAlignment="End" />
+                            <Label Grid.Column="3" Text="{Binding Unallotted, StringFormat='{0:N2}'}" FontSize="12" HorizontalTextAlignment="End" />
+                            <Grid.GestureRecognizers>
+                                <TapGestureRecognizer
+                                    Command="{Binding Source={x:Reference Page}, Path=BindingContext.SelectAppropriationCommand}"
+                                    CommandParameter="{Binding .}" />
+                            </Grid.GestureRecognizers>
+                        </Grid>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+
+            <!-- Allotment -->
+            <Border Padding="12" Stroke="#D0D0D0" StrokeShape="RoundRectangle 8">
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="Record Allotment" FontAttributes="Bold" />
+                    <Label Text="{Binding SelectedAppropriationLabel}" FontSize="12" TextColor="Gray" />
+                    <Label Text="Amount" FontSize="12" TextColor="Gray" />
+                    <Entry Text="{Binding AllotAmount}" Keyboard="Numeric" />
+                    <Button Text="Allot" HorizontalOptions="Start" Command="{Binding AllotCommand}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Session allotments (tap to select for obligation) -->
+            <Label Text="Allotments (this session)" FontAttributes="Bold" />
+            <Grid ColumnDefinitions="2*,*,*,*" Padding="0,2">
+                <Label Grid.Column="0" Text="ID" FontSize="11" FontAttributes="Bold" />
+                <Label Grid.Column="1" Text="Amount" FontSize="11" FontAttributes="Bold" HorizontalTextAlignment="End" />
+                <Label Grid.Column="2" Text="Obligated" FontSize="11" FontAttributes="Bold" HorizontalTextAlignment="End" />
+                <Label Grid.Column="3" Text="Unobligated" FontSize="11" FontAttributes="Bold" HorizontalTextAlignment="End" />
+            </Grid>
+            <BoxView HeightRequest="1" Color="#E0E0E0" />
+            <VerticalStackLayout BindableLayout.ItemsSource="{Binding SessionAllotments}" Spacing="0">
+                <BindableLayout.EmptyView>
+                    <Label Text="No allotments recorded this session." TextColor="Gray" Margin="0,8" />
+                </BindableLayout.EmptyView>
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="c:AllotmentView">
+                        <Grid ColumnDefinitions="2*,*,*,*" Padding="0,4">
+                            <Label Grid.Column="0" Text="{Binding Id}" FontSize="12" />
+                            <Label Grid.Column="1" Text="{Binding Amount, StringFormat='{0:N2}'}" FontSize="12" HorizontalTextAlignment="End" />
+                            <Label Grid.Column="2" Text="{Binding Obligated, StringFormat='{0:N2}'}" FontSize="12" HorizontalTextAlignment="End" />
+                            <Label Grid.Column="3" Text="{Binding Unobligated, StringFormat='{0:N2}'}" FontSize="12" HorizontalTextAlignment="End" />
+                            <Grid.GestureRecognizers>
+                                <TapGestureRecognizer
+                                    Command="{Binding Source={x:Reference Page}, Path=BindingContext.SelectAllotmentCommand}"
+                                    CommandParameter="{Binding .}" />
+                            </Grid.GestureRecognizers>
+                        </Grid>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+
+            <!-- Obligation -->
+            <Border Padding="12" Stroke="#D0D0D0" StrokeShape="RoundRectangle 8">
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="Record Obligation (ORS/BURS)" FontAttributes="Bold" />
+                    <Label Text="{Binding SelectedAllotmentLabel}" FontSize="12" TextColor="Gray" />
+                    <Label Text="Amount" FontSize="12" TextColor="Gray" />
+                    <Entry Text="{Binding ObligateAmount}" Keyboard="Numeric" />
+                    <Button Text="Obligate" HorizontalOptions="Start" Command="{Binding ObligateCommand}" />
+                </VerticalStackLayout>
+            </Border>
+
+        </VerticalStackLayout>
+    </ScrollView>
+    </Grid>
+</ContentPage>

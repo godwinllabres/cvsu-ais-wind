@@ -1,0 +1,56 @@
+# Build output
+[Bb]in/
+[Oo]bj/
+[Oo]ut/
+[Dd]ebug/
+[Rr]elease/
+*.user
+*.suo
+
+# .NET
+project.lock.json
+project.fragment.lock.json
+artifacts/
+*.nupkg
+*.snupkg
+
+# MAUI / mobile build artifacts
+*.binlog
+*.aab
+*.apk
+*.ipa
+*.app
+*.appx
+*.appxbundle
+*.msix
+*.msixbundle
+*.keystore
+AppPackages/
+
+# Test results
+[Tt]est[Rr]esult*/
+*.trx
+*.coverage
+*.coveragexml
+coverage*.json
+coverage*.xml
+coverage*.info
+
+# Rider / VS / VS Code
+.idea/
+.vs/
+*.suo
+*.userprefs
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Local secrets / env
+*.env
+appsettings.*.local.json
+secrets.json
+
+# Claude Code session/agent data
+.claude/

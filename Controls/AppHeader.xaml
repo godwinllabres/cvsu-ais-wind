@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:CvSU.Ais.Desktop.ViewModels"
+             x:Class="CvSU.Ais.Desktop.Controls.AppHeader"
+             x:DataType="vm:AppHeaderViewModel">
+    <VerticalStackLayout BackgroundColor="{StaticResource Surface}">
+
+        <!-- The bar: brand · nav · spacer · pill · identity (mirrors the web header) -->
+        <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,Auto,*,Auto,Auto,Auto" ColumnSpacing="6"
+              Padding="16,10" VerticalOptions="Center">
+            <Label Grid.Column="0" Text="CvSU AIS" FontSize="16" FontAttributes="Bold"
+                   TextColor="{StaticResource Brand}" VerticalOptions="Center" Margin="0,0,12,0" />
+
+            <Button Grid.Column="1" Text="Disbursement Vouchers" Command="{Binding GoVouchersCommand}"
+                    BackgroundColor="{Binding VouchersBg}" TextColor="{Binding VouchersText}" Padding="10,5" FontSize="14" />
+            <Button Grid.Column="2" Text="Collections" Command="{Binding GoCollectionsCommand}"
+                    BackgroundColor="{Binding CollectionsBg}" TextColor="{Binding CollectionsText}" Padding="10,5" FontSize="14" />
+            <Button Grid.Column="3" Text="Budget" Command="{Binding GoBudgetCommand}"
+                    BackgroundColor="{Binding BudgetBg}" TextColor="{Binding BudgetText}" Padding="10,5" FontSize="14" />
+            <Button Grid.Column="4" Text="Reports" Command="{Binding GoReportsCommand}"
+                    BackgroundColor="{Binding ReportsBg}" TextColor="{Binding ReportsText}" Padding="10,5" FontSize="14" />
+
+            <Border Grid.Column="6" Padding="8,2" StrokeShape="RoundRectangle 10" VerticalOptions="Center"
+                    Margin="0,0,8,0" IsVisible="{Binding IsOnline}" BackgroundColor="#E8F5E9" Stroke="#A5D6A7">
+                <Label Text="● Online" TextColor="#1B5E20" FontSize="11" />
+            </Border>
+            <Border Grid.Column="6" Padding="8,2" StrokeShape="RoundRectangle 10" VerticalOptions="Center"
+                    Margin="0,0,8,0" IsVisible="{Binding IsOffline}" BackgroundColor="#FDECEA" Stroke="#F5C2BE">
+                <Label Text="● Offline" TextColor="#B71C1C" FontSize="11" />
+            </Border>
+
+            <!-- Dev mode: editable identity (opens the dev-identity editor). -->
+            <Button Grid.Column="7" Text="{Binding ActingAs, StringFormat='{0}  ▾'}" FontSize="12"
+                    IsVisible="{Binding IsDevMode}" MaximumWidthRequest="320" LineBreakMode="TailTruncation"
+                    BackgroundColor="{StaticResource Secondary}" TextColor="{StaticResource Brand}"
+                    Padding="10,5" Command="{Binding ToggleIdentityEditorCommand}" />
+            <!-- Token mode: identity comes from Frappe and is not editable here. -->
+            <Border Grid.Column="7" IsVisible="{Binding IsTokenMode}"
+                    Padding="10,5" StrokeShape="RoundRectangle 6" VerticalOptions="Center"
+                    BackgroundColor="{StaticResource Secondary}" MaximumWidthRequest="320">
+                <Label Text="{Binding ActingAs}" FontSize="12" TextColor="{StaticResource Brand}"
+                       LineBreakMode="TailTruncation" VerticalOptions="Center" />
+            </Border>
+
+            <Button Grid.Column="8" Text="Logout" FontSize="12" Command="{Binding LogoutCommand}"
+                    BackgroundColor="Transparent" TextColor="#B91C1C" Padding="10,5"
+                    VerticalOptions="Center" />
+        </Grid>
+
+        <BoxView HeightRequest="1" Color="{StaticResource BorderColor}" />
+
+        <!-- Identity editor (dev header auth only) — expands below the bar when toggled.
+             Never shown in token mode: the identity then comes from Frappe, not this editor. -->
+        <Border IsVisible="{Binding IdentityEditorOpen}" Padding="12" Margin="12,8"
+                Stroke="{StaticResource BorderColor}" StrokeShape="RoundRectangle 8"
+                BackgroundColor="{StaticResource Surface}" HorizontalOptions="End" WidthRequest="300">
+            <VerticalStackLayout Spacing="6">
+                <Label Text="Acting as (dev identity)" FontAttributes="Bold" FontSize="12"
+                       TextColor="{StaticResource TextColor}" />
+                <Entry Text="{Binding ActingUser}" Placeholder="user id (e.g. clerk01)" />
+                <Label Text="Roles" FontSize="11" TextColor="{StaticResource Muted}" />
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding RoleToggles}" Spacing="0">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="vm:RoleToggle">
+                            <HorizontalStackLayout Spacing="6">
+                                <CheckBox IsChecked="{Binding IsOn}" VerticalOptions="Center" />
+                                <Label Text="{Binding Role}" VerticalOptions="Center" FontSize="12" />
+                            </HorizontalStackLayout>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+                <Button Text="Apply" Padding="12,4" HorizontalOptions="Start"
+                        Command="{Binding ApplyIdentityCommand}" />
+            </VerticalStackLayout>
+        </Border>
+    </VerticalStackLayout>
+</ContentView>
