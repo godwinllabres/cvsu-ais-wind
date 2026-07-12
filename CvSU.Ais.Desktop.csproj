@@ -79,7 +79,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-	  <ProjectReference Include="..\cvsu-ais-service\src\CvSU.Ais.Contracts\CvSU.Ais.Contracts.csproj" />
+	  <ProjectReference Include="..\cvsu-ais-aspnet\src\CvSU.Ais.Contracts\CvSU.Ais.Contracts.csproj" />
 	</ItemGroup>
 
 </Project>

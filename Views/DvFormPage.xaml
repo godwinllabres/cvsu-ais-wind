@@ -48,8 +48,25 @@
             <Label Text="Object Account Code (RCA)" FontSize="12" TextColor="Gray" />
             <Entry Text="{Binding Request.ObjectAccountCode}" />
 
+            <BoxView HeightRequest="1" Color="#E0E0E0" Margin="0,4" />
+
+            <Label Text="Certifications" FontSize="13" FontAttributes="Bold" TextColor="{StaticResource Brand}" />
             <Label TextColor="Gray" FontSize="11"
-                   Text="Certifications (Budget, Internal Audit, End-user, Accountant, Supply/Property) are recorded separately by each responsible officer after the DV is created." />
+                   Text="Tick each certification that has been made for this DV. The server validates the budget line; these flags are captured with the voucher." />
+
+            <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="6" ColumnSpacing="8">
+                <CheckBox Grid.Row="0" Grid.Column="0" IsChecked="{Binding Request.BudgetCertified}" VerticalOptions="Center" />
+                <Label Grid.Row="0" Grid.Column="1" Text="Budget Office — fund sufficiency certified" VerticalOptions="Center" />
+
+                <CheckBox Grid.Row="1" Grid.Column="0" IsChecked="{Binding Request.InternalAuditConfirmed}" VerticalOptions="Center" />
+                <Label Grid.Row="1" Grid.Column="1" Text="Internal Audit — confirmed" VerticalOptions="Center" />
+
+                <CheckBox Grid.Row="2" Grid.Column="0" IsChecked="{Binding Request.EndUserConfirmed}" VerticalOptions="Center" />
+                <Label Grid.Row="2" Grid.Column="1" Text="End-user — acceptance confirmed" VerticalOptions="Center" />
+
+                <CheckBox Grid.Row="3" Grid.Column="0" IsChecked="{Binding Request.AccountantSigned}" VerticalOptions="Center" />
+                <Label Grid.Row="3" Grid.Column="1" Text="Accountant — Box D signed" VerticalOptions="Center" />
+            </Grid>
 
             <BoxView HeightRequest="1" Color="#E0E0E0" Margin="0,4" />
 

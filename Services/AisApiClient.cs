@@ -134,6 +134,18 @@ public sealed class AisApiClient(HttpClient http, LocalCache cache, IConnectivit
         CachedGetAsync<TrialBalanceReport>(
             $"api/reports/trial-balance?fiscalYear={fiscalYear}", $"report-trial-{fiscalYear}", cancellationToken);
 
+    public Task<CachedResult<FinancialStatementsReport>> GetFinancialStatementsAsync(int fiscalYear, CancellationToken cancellationToken = default) =>
+        CachedGetAsync<FinancialStatementsReport>(
+            $"api/reports/financial-statements?fiscalYear={fiscalYear}", $"report-fs-{fiscalYear}", cancellationToken);
+
+    public Task<CachedResult<RevenueReport>> GetRevenueAsync(int fiscalYear, CancellationToken cancellationToken = default) =>
+        CachedGetAsync<RevenueReport>(
+            $"api/reports/revenue?fiscalYear={fiscalYear}", $"report-revenue-{fiscalYear}", cancellationToken);
+
+    public Task<CachedResult<MonthlyDisbursementReport>> GetMonthlyDisbursementsAsync(int fiscalYear, CancellationToken cancellationToken = default) =>
+        CachedGetAsync<MonthlyDisbursementReport>(
+            $"api/reports/monthly-disbursements?fiscalYear={fiscalYear}", $"report-far4-{fiscalYear}", cancellationToken);
+
     // ---- Plumbing --------------------------------------------------------------------------
 
     private async Task<CachedResult<T>> CachedGetAsync<T>(string path, string cacheKey, CancellationToken ct)

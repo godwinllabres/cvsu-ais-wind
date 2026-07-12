@@ -16,10 +16,10 @@ namespace CvSU.Ais.Desktop.Services;
 public sealed class Session
 {
     /// <summary>The roles the dev identity editor can toggle (production roles come from Frappe).
-    /// These match the Frappe Role names the service gates on after the role-name unification.</summary>
+    /// These match the role strings the ASP.NET service's authorization policies gate on
+    /// (DvRoles / BudgetRoles in the backend).</summary>
     public static readonly IReadOnlyList<string> AllRoles =
-        ["AIS Accounting Encoder", "AIS Internal Auditor", "AIS Accounting Approver",
-         "AIS Head of Agency", "AIS Cashier Collector", "AIS Accounting Staff"];
+        ["Accounting Clerk", "Accountant", "Head of Agency", "Cashier", "Budget Officer"];
 
     private const string UserKey = "session.user";
     private const string RolesKey = "session.roles";
@@ -31,7 +31,7 @@ public sealed class Session
         User = Preferences.Get(UserKey, "approver01");
         var saved = Preferences.Get(RolesKey, "");
         Roles = string.IsNullOrWhiteSpace(saved)
-            ? ["AIS Internal Auditor", "AIS Accounting Approver", "AIS Head of Agency", "AIS Cashier Collector"]
+            ? ["Accounting Clerk", "Accountant", "Head of Agency", "Cashier", "Budget Officer"]
             : [.. saved.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)];
     }
 
@@ -79,8 +79,14 @@ public sealed class Session
         if (IsTokenMode) Changed?.Invoke();
     }
 
-    /// <summary>Signal that the session can no longer authenticate. Marshalled to the UI thread.</summary>
-    public void NotifyExpired() => MainThread.BeginInvokeOnMainThread(() => Expired?.Invoke());
+    /// <summary>Signal that the session can no longer authenticate. Clears the now-dead tokens
+    /// first (so the app drops to DevHeader mode and a restart won't re-enter token mode and
+    /// bounce), then marshals the return-to-login to the UI thread.</summary>
+    public void NotifyExpired()
+    {
+        ClearTokens();
+        MainThread.BeginInvokeOnMainThread(() => Expired?.Invoke());
+    }
 
     /// <summary>Records a successful Frappe SSO sign-in: persist the tokens to SecureStorage and
     /// adopt the real identity + roles from Frappe's userinfo.</summary>
@@ -123,6 +129,22 @@ public sealed class Session
         if (enabled == Roles.Contains(role)) return;
         if (enabled) Roles.Add(role); else Roles.Remove(role);
         Preferences.Set(RolesKey, string.Join(",", Roles));
+        Changed?.Invoke();
+    }
+
+    /// <summary>Drop only the SSO tokens (leaving the dev identity intact) so the session falls
+    /// back to dev-header mode. Used when entering "Continue in dev mode" and when a token is
+    /// confirmed dead (silent refresh failed): without this, a stale token in SecureStorage keeps
+    /// <see cref="IsTokenMode"/> true, so the app keeps sending a dead Bearer, 401s on the first
+    /// call, and bounces back to login in a loop. Clearing the tokens flips the app to DevHeader
+    /// mode cleanly.</summary>
+    public void ClearTokens()
+    {
+        if (AccessToken is null && RefreshToken is null) return;
+        AccessToken = null;
+        RefreshToken = null;
+        SecureStorage.Default.Remove(TokenKey);
+        SecureStorage.Default.Remove(RefreshTokenKey);
         Changed?.Invoke();
     }
 

@@ -9,8 +9,9 @@ namespace CvSU.Ais.Desktop;
 public static class MauiProgram
 {
     // The AIS API base. localhost works for the Windows desktop target; an Android
-    // emulator would use http://10.0.2.2:8090/. Override per environment as needed.
-    private const string ApiBaseUrl = "http://localhost:8090/";
+    // emulator would use http://10.0.2.2:5186/. Override per environment as needed.
+    // (The ASP.NET API's http launch profile serves on 5186.)
+    private const string ApiBaseUrl = "http://localhost:5186/";
 
     public static MauiApp CreateMauiApp()
     {
@@ -33,6 +34,12 @@ public static class MauiProgram
 
         // Collections offline outbox (queues receipts during an outage; replays on reconnect).
         builder.Services.AddSingleton<ReceiptOutbox>();
+
+        // COA report printing (HTML → browser print / Save as PDF).
+        builder.Services.AddSingleton<ReportPrinter>();
+
+        // Startup cache primer: warms all read endpoints after authentication so pages load instantly.
+        builder.Services.AddSingleton<AppStartupService>();
 
         // Offline foundation: connectivity truth + a dependency-free local read cache.
         builder.Services.AddSingleton(Connectivity.Current);                 // built-in IConnectivity
@@ -58,6 +65,7 @@ public static class MauiProgram
         builder.Services.AddTransient<DvFormPage>();
         builder.Services.AddTransient<ReportsViewModel>();
         builder.Services.AddTransient<ReportsPage>();
+        builder.Services.AddTransient<ReportPreviewPage>();
         builder.Services.AddTransient<BudgetViewModel>();
         builder.Services.AddTransient<BudgetPage>();
         builder.Services.AddTransient<CollectionsViewModel>();

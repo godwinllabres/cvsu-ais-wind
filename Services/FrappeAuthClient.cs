@@ -25,9 +25,9 @@ public sealed class FrappeAuthClient(IHttpClientFactory httpClientFactory)
     // Mirrors the Frappe OAuth client provisioned by patch_20260625_register_desktop_oauth_client.
     // NB: use "localhost", NOT "accounting.localhost" — the latter only resolves INSIDE the
     // Docker container; from the Windows host it fails DNS ("No such host is known"). The bench
-    // has a single site, so the dev server routes plain localhost:8002 to accounting.localhost.
-    private const string Authority = "http://localhost:8002";
-    private const string ClientId = "hfv5anoqsp";
+    // has a single site, so the dev server routes plain localhost:8000 to accounting.localhost.
+    private const string Authority = "http://localhost:8000";
+    private const string ClientId = "3fa83ko2gr";
     private const string RedirectUri = "http://localhost:53682/oauth/callback";
     private const string Scope = "openid all";
 

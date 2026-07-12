@@ -76,10 +76,6 @@ public partial class DvDetailViewModel : ObservableObject
         Dv?.PaymentMethod is null ? "— not yet recorded —" : PaymentMethodLabel(Dv.PaymentMethod.Value);
     public string PaymentReferenceDisplay => Dv?.PaymentReference ?? "—";
 
-    // Certifications are recorded before approval (Draft / IA / Submitted); locked afterwards.
-    public bool IsPreApproval =>
-        Dv?.Status is DvWorkflowStatus.Draft or DvWorkflowStatus.IaAuditRequired or DvWorkflowStatus.Submitted;
-
     /// <summary>The five (or four) certifications with done/by/at state and whether the acting
     /// officer can still record them (a pending cert while the DV is pre-approval).</summary>
     public IReadOnlyList<CertLine> CertLines
@@ -97,15 +93,17 @@ public partial class DvDetailViewModel : ObservableObject
             if (Dv.DvType == DvType.Suppliers)
                 rows.Add(("Supply/Property inspection & acceptance", "Supply/Property Officer", Certification.SupplyPropertyInspection, Dv.SupplyProperty));
 
-            var pre = IsPreApproval;
             return [.. rows.Select(r => new CertLine(
                 r.Label,
                 r.V.Done,
                 r.V.Done
-                    ? (r.V.By is null ? "recorded" : $"by {r.V.By}" + (r.V.At is null ? "" : $" · {r.V.At:yyyy-MM-dd HH:mm} UTC"))
-                    : $"awaits {r.Role}",
+                    ? (r.V.By is null ? "certified" : $"by {r.V.By}" + (r.V.At is null ? "" : $" · {r.V.At:yyyy-MM-dd HH:mm} UTC"))
+                    : $"set at encode time by {r.Role}",
                 r.Cert,
-                CanCertify: !r.V.Done && pre))];
+                // The service records certifications at encode time (booleans on create),
+                // not via a per-officer certify action — there is no certify endpoint to
+                // call, so no inline Certify button is offered here.
+                CanCertify: false))];
         }
     }
 

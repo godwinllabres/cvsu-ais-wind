@@ -63,12 +63,12 @@ service MUST validate every token by calling Frappe's **introspection** endpoint
 - `redirect_uris`: `http://localhost:53682/oauth/callback` (default) **and**
   `cvsuaisdesktop://oauth/callback` — desktop picks one; the other is harmless.
 - `skip_authorization`: 0 (always prompt consent)
-- Issuer (from `/.well-known/openid-configuration`): `http://accounting.localhost:8002`,
+- Issuer (from `/.well-known/openid-configuration`): `http://accounting.localhost:8000`,
   `id_token` alg **HS256** → confirms the opaque-token / introspection design.
 
 Browser smoke test (authorize URL):
 ```
-http://accounting.localhost:8002/api/method/frappe.integrations.oauth2.authorize
+http://accounting.localhost:8000/api/method/frappe.integrations.oauth2.authorize
   ?client_id=hfv5anoqsp&response_type=code&scope=openid%20all
   &redirect_uri=http://localhost:53682/oauth/callback
   &code_challenge=<S256(verifier)>&code_challenge_method=S256
@@ -160,7 +160,7 @@ SDK's `IHttpClientFactory` + `IMemoryCache`). Config seeded with client_id `hfv5
 
 - **Exact MAUI WinUI redirect URI** that `WebAuthenticator` registers on Windows (decides
   the `redirect_uris` value in the Frappe patch).
-- **Frappe base URL the desktop reaches** — `http://localhost:8002` in-container vs the
+- **Frappe base URL the desktop reaches** — `http://localhost:8000` in-container vs the
   Cloudflare hostname `accounting.icto.godwincreates.net`. The OAuth `issuer`/redirects
   must match whatever the browser and the service both use.
 - **2FA interaction**: privileged roles now require 2FA. Frappe's OAuth `authorize` flow

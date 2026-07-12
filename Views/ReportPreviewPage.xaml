@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="CvSU.Ais.Desktop.Views.ReportPreviewPage"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="{StaticResource PageBg}"
+             Title="Report Preview">
+    <Grid RowDefinitions="Auto,*">
+        <!-- Toolbar -->
+        <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto,Auto" Padding="16,10" ColumnSpacing="10"
+              BackgroundColor="{StaticResource Surface}">
+            <Button Grid.Column="0" Text="← Back" Padding="14,6" Clicked="OnBack"
+                    BackgroundColor="{StaticResource Secondary}" TextColor="{StaticResource Brand}" />
+            <Label Grid.Column="1" x:Name="TitleLabel" Text="Report Preview"
+                   FontAttributes="Bold" FontSize="15" TextColor="{StaticResource Brand}"
+                   VerticalOptions="Center" />
+            <Button Grid.Column="2" Text="🖨 Print" Padding="16,6" Clicked="OnPrint" />
+            <ActivityIndicator Grid.Column="3" x:Name="Busy" IsRunning="True"
+                               Color="{StaticResource Primary}" HeightRequest="20" WidthRequest="20"
+                               VerticalOptions="Center" />
+        </Grid>
+
+        <!-- The COA-formatted report, rendered in-app -->
+        <Border Grid.Row="1" Margin="16" Stroke="{StaticResource BorderColor}" StrokeShape="RoundRectangle 8"
+                BackgroundColor="White">
+            <WebView Grid.Row="1" x:Name="Web" Navigated="OnNavigated" />
+        </Border>
+    </Grid>
+</ContentPage>

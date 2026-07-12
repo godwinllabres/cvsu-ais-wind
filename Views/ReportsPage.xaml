@@ -9,168 +9,681 @@
              Shell.NavBarIsVisible="False"
              BackgroundColor="{StaticResource PageBg}"
              Title="Financial Registries">
+
+    <ContentPage.Resources>
+        <Style x:Key="ColHeader" TargetType="Label">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontAttributes" Value="Bold" />
+            <Setter Property="TextColor" Value="{StaticResource Muted}" />
+            <Setter Property="VerticalOptions" Value="Center" />
+        </Style>
+        <Style x:Key="ColHeaderNum" TargetType="Label" BasedOn="{StaticResource ColHeader}">
+            <Setter Property="HorizontalTextAlignment" Value="End" />
+        </Style>
+        <Style x:Key="Cell" TargetType="Label">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="TextColor" Value="{StaticResource TextColor}" />
+            <Setter Property="VerticalOptions" Value="Center" />
+        </Style>
+        <Style x:Key="CellNum" TargetType="Label" BasedOn="{StaticResource Cell}">
+            <Setter Property="HorizontalTextAlignment" Value="End" />
+        </Style>
+        <Style x:Key="TotalCell" TargetType="Label" BasedOn="{StaticResource Cell}">
+            <Setter Property="FontAttributes" Value="Bold" />
+        </Style>
+        <Style x:Key="TotalCellNum" TargetType="Label" BasedOn="{StaticResource TotalCell}">
+            <Setter Property="HorizontalTextAlignment" Value="End" />
+        </Style>
+        <Style x:Key="SubReg" TargetType="Label">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontAttributes" Value="Bold" />
+            <Setter Property="TextColor" Value="{StaticResource Primary}" />
+        </Style>
+        <Style x:Key="RegistryTitle" TargetType="Label">
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontAttributes" Value="Bold" />
+            <Setter Property="TextColor" Value="{StaticResource Brand}" />
+        </Style>
+        <Style x:Key="RegistrySub" TargetType="Label">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="TextColor" Value="{StaticResource Muted}" />
+        </Style>
+        <Style x:Key="ReportCard" TargetType="Border">
+            <Setter Property="BackgroundColor" Value="{StaticResource Surface}" />
+            <Setter Property="Stroke" Value="{StaticResource BorderColor}" />
+            <Setter Property="StrokeShape" Value="RoundRectangle 10" />
+            <Setter Property="Padding" Value="0" />
+        </Style>
+    </ContentPage.Resources>
+
     <Grid RowDefinitions="Auto,*">
     <controls:AppHeader Grid.Row="0" />
     <ScrollView Grid.Row="1">
-        <VerticalStackLayout Padding="16" Spacing="12">
+        <VerticalStackLayout Padding="20" Spacing="16" MaximumWidthRequest="960" HorizontalOptions="Fill">
 
-            <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8">
-                <Label Grid.Column="0" Text="Financial Registries (COA)" FontSize="20" FontAttributes="Bold"
-                       VerticalOptions="Center" />
-                <Entry Grid.Column="1" Text="{Binding FiscalYear}" Keyboard="Numeric" WidthRequest="90"
-                       VerticalOptions="Center" />
-                <Button Grid.Column="2" Text="Load" Padding="12,4" Command="{Binding LoadCommand}" />
+            <!-- Page heading + fiscal year selector -->
+            <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="10">
+                <VerticalStackLayout Grid.Column="0" Spacing="2" VerticalOptions="Center">
+                    <Label Text="Financial Registries" FontSize="22" FontAttributes="Bold" TextColor="{StaticResource Brand}" />
+                    <Label Text="Commission on Audit — budget &amp; accountability registries (GAM for NGAs)" FontSize="12" TextColor="{StaticResource Muted}" />
+                </VerticalStackLayout>
+                <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                    <Label Text="Fiscal Year" Style="{StaticResource RegistrySub}" />
+                    <Entry Text="{Binding FiscalYear}" Keyboard="Numeric" WidthRequest="90" />
+                </VerticalStackLayout>
+                <Button Grid.Column="2" Text="Load" Padding="16,6" VerticalOptions="End" Command="{Binding LoadCommand}" />
                 <ActivityIndicator Grid.Column="3" IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}"
-                                   HeightRequest="18" WidthRequest="18" VerticalOptions="Center" />
+                                   Color="{StaticResource Primary}"
+                                   HeightRequest="20" WidthRequest="20" VerticalOptions="Center" />
             </Grid>
 
-            <Border IsVisible="{Binding HasStaleNotice}" Padding="8"
-                    BackgroundColor="#FFF8E1" Stroke="#FFE082" StrokeShape="RoundRectangle 6">
-                <Label Text="{Binding StaleNotice}" TextColor="#8D6E00" FontSize="11" />
+            <Border IsVisible="{Binding HasStaleNotice}" Padding="10,8"
+                    BackgroundColor="#FFF8E1" Stroke="#FFE082" StrokeShape="RoundRectangle 8">
+                <Label Text="{Binding StaleNotice}" TextColor="#8D6E00" FontSize="12" />
             </Border>
-            <Border IsVisible="{Binding HasError}" Padding="10"
-                    BackgroundColor="#FDECEA" Stroke="#F5C2BE" StrokeShape="RoundRectangle 6">
+            <Border IsVisible="{Binding HasError}" Padding="12,10"
+                    BackgroundColor="#FDECEA" Stroke="#F5C2BE" StrokeShape="RoundRectangle 8">
                 <Label Text="{Binding Error}" TextColor="#B71C1C" />
             </Border>
 
-            <!-- RAOD (Regular Agency Fund clusters 01–04) -->
-            <VerticalStackLayout IsVisible="{Binding HasBudgetRegistry}" Spacing="4">
-                <Label Text="RAOD — Registry of Allotments, Obligations &amp; Disbursements" FontAttributes="Bold" />
-                <Grid ColumnDefinitions="1.4*,0.8*,*,*,*,*" Padding="0,2">
-                    <Label Grid.Column="0" Text="Cluster" FontSize="11" FontAttributes="Bold" />
-                    <Label Grid.Column="1" Text="Class" FontSize="11" FontAttributes="Bold" />
-                    <Label Grid.Column="2" Text="Allotment" FontSize="11" FontAttributes="Bold" HorizontalTextAlignment="End" />
-                    <Label Grid.Column="3" Text="Obligation" FontSize="11" FontAttributes="Bold" HorizontalTextAlignment="End" />
-                    <Label Grid.Column="4" Text="Unobligated" FontSize="11" FontAttributes="Bold" HorizontalTextAlignment="End" />
-                    <Label Grid.Column="5" Text="Unpaid" FontSize="11" FontAttributes="Bold" HorizontalTextAlignment="End" />
-                </Grid>
-                <BoxView HeightRequest="1" Color="#E0E0E0" />
-                <VerticalStackLayout BindableLayout.ItemsSource="{Binding BudgetRegistry.Raod.Lines}" Spacing="0">
-                    <BindableLayout.ItemTemplate>
-                        <DataTemplate x:DataType="c:BudgetRegistryRow">
-                            <Grid ColumnDefinitions="1.4*,0.8*,*,*,*,*" Padding="0,3">
-                                <Label Grid.Column="0" Text="{Binding FundClusterCode}" FontSize="12" />
-                                <Label Grid.Column="1" Text="{Binding ExpenseClass}" FontSize="12" />
-                                <Label Grid.Column="2" Text="{Binding Allotment, StringFormat='{0:N2}'}" FontSize="12" HorizontalTextAlignment="End" />
-                                <Label Grid.Column="3" Text="{Binding Obligation, StringFormat='{0:N2}'}" FontSize="12" HorizontalTextAlignment="End" />
-                                <Label Grid.Column="4" Text="{Binding UnobligatedBalance, StringFormat='{0:N2}'}" FontSize="12" HorizontalTextAlignment="End" />
-                                <Label Grid.Column="5" Text="{Binding UnpaidObligation, StringFormat='{0:N2}'}" FontSize="12" HorizontalTextAlignment="End" />
-                            </Grid>
-                        </DataTemplate>
-                    </BindableLayout.ItemTemplate>
-                </VerticalStackLayout>
-                <BoxView HeightRequest="1" Color="#E0E0E0" />
-                <Grid ColumnDefinitions="1.4*,0.8*,*,*,*,*" Padding="0,3">
-                    <Label Grid.Column="0" Text="Total" FontSize="12" FontAttributes="Bold" />
-                    <Label Grid.Column="2" Text="{Binding BudgetRegistry.Raod.Totals.Allotment, StringFormat='{0:N2}'}" FontSize="12" FontAttributes="Bold" HorizontalTextAlignment="End" />
-                    <Label Grid.Column="3" Text="{Binding BudgetRegistry.Raod.Totals.Obligation, StringFormat='{0:N2}'}" FontSize="12" FontAttributes="Bold" HorizontalTextAlignment="End" />
-                    <Label Grid.Column="4" Text="{Binding BudgetRegistry.Raod.Totals.UnobligatedBalance, StringFormat='{0:N2}'}" FontSize="12" FontAttributes="Bold" HorizontalTextAlignment="End" />
-                    <Label Grid.Column="5" Text="{Binding BudgetRegistry.Raod.Totals.UnpaidObligation, StringFormat='{0:N2}'}" FontSize="12" FontAttributes="Bold" HorizontalTextAlignment="End" />
-                </Grid>
-            </VerticalStackLayout>
+            <!-- ════════ RAOD — by object of expenditure (RAODPS/MOOE/FE/CO) ════════ -->
+            <Border IsVisible="{Binding HasBudgetRegistry}" Style="{StaticResource ReportCard}">
+                <VerticalStackLayout Spacing="0">
+                    <Grid Padding="16,14,16,10" ColumnDefinitions="*,Auto">
+                        <VerticalStackLayout Grid.Column="0" Spacing="2">
+                            <Label Text="RAOD" Style="{StaticResource RegistryTitle}" />
+                            <Label Text="Registry of Allotments, Obligations and Disbursements" Style="{StaticResource RegistrySub}" />
+                            <Label Text="Regular Agency Fund · Fund Clusters 01–04 · by object of expenditure" Style="{StaticResource RegistrySub}" />
+                        </VerticalStackLayout>
+                        <Button Grid.Column="1" Text="🖨 Print" Padding="12,4" FontSize="12" VerticalOptions="Start"
+                                Command="{Binding PrintRaodCommand}" />
+                    </Grid>
 
-            <!-- RBUD (Internally Generated / Business funds 05–06) -->
-            <VerticalStackLayout IsVisible="{Binding HasBudgetRegistry}" Spacing="4">
-                <Label Text="RBUD — Registry of Budget, Utilization &amp; Disbursements" FontAttributes="Bold" />
-                <Grid ColumnDefinitions="1.4*,0.8*,*,*,*,*" Padding="0,2">
-                    <Label Grid.Column="0" Text="Cluster" FontSize="11" FontAttributes="Bold" />
-                    <Label Grid.Column="1" Text="Class" FontSize="11" FontAttributes="Bold" />
-                    <Label Grid.Column="2" Text="Allotment" FontSize="11" FontAttributes="Bold" HorizontalTextAlignment="End" />
-                    <Label Grid.Column="3" Text="Obligation" FontSize="11" FontAttributes="Bold" HorizontalTextAlignment="End" />
-                    <Label Grid.Column="4" Text="Unobligated" FontSize="11" FontAttributes="Bold" HorizontalTextAlignment="End" />
-                    <Label Grid.Column="5" Text="Unpaid" FontSize="11" FontAttributes="Bold" HorizontalTextAlignment="End" />
-                </Grid>
-                <BoxView HeightRequest="1" Color="#E0E0E0" />
-                <VerticalStackLayout BindableLayout.ItemsSource="{Binding BudgetRegistry.Rbud.Lines}" Spacing="0">
-                    <BindableLayout.ItemTemplate>
-                        <DataTemplate x:DataType="c:BudgetRegistryRow">
-                            <Grid ColumnDefinitions="1.4*,0.8*,*,*,*,*" Padding="0,3">
-                                <Label Grid.Column="0" Text="{Binding FundClusterCode}" FontSize="12" />
-                                <Label Grid.Column="1" Text="{Binding ExpenseClass}" FontSize="12" />
-                                <Label Grid.Column="2" Text="{Binding Allotment, StringFormat='{0:N2}'}" FontSize="12" HorizontalTextAlignment="End" />
-                                <Label Grid.Column="3" Text="{Binding Obligation, StringFormat='{0:N2}'}" FontSize="12" HorizontalTextAlignment="End" />
-                                <Label Grid.Column="4" Text="{Binding UnobligatedBalance, StringFormat='{0:N2}'}" FontSize="12" HorizontalTextAlignment="End" />
-                                <Label Grid.Column="5" Text="{Binding UnpaidObligation, StringFormat='{0:N2}'}" FontSize="12" HorizontalTextAlignment="End" />
-                            </Grid>
-                        </DataTemplate>
-                    </BindableLayout.ItemTemplate>
-                </VerticalStackLayout>
-                <BoxView HeightRequest="1" Color="#E0E0E0" />
-                <Grid ColumnDefinitions="1.4*,0.8*,*,*,*,*" Padding="0,3">
-                    <Label Grid.Column="0" Text="Total" FontSize="12" FontAttributes="Bold" />
-                    <Label Grid.Column="2" Text="{Binding BudgetRegistry.Rbud.Totals.Allotment, StringFormat='{0:N2}'}" FontSize="12" FontAttributes="Bold" HorizontalTextAlignment="End" />
-                    <Label Grid.Column="3" Text="{Binding BudgetRegistry.Rbud.Totals.Obligation, StringFormat='{0:N2}'}" FontSize="12" FontAttributes="Bold" HorizontalTextAlignment="End" />
-                    <Label Grid.Column="4" Text="{Binding BudgetRegistry.Rbud.Totals.UnobligatedBalance, StringFormat='{0:N2}'}" FontSize="12" FontAttributes="Bold" HorizontalTextAlignment="End" />
-                    <Label Grid.Column="5" Text="{Binding BudgetRegistry.Rbud.Totals.UnpaidObligation, StringFormat='{0:N2}'}" FontSize="12" FontAttributes="Bold" HorizontalTextAlignment="End" />
-                </Grid>
-            </VerticalStackLayout>
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding RaodSections}" Spacing="0">
+                        <BindableLayout.EmptyView>
+                            <Label Text="No allotments recorded for this year." TextColor="{StaticResource Muted}" Padding="16,12" />
+                        </BindableLayout.EmptyView>
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="vm:RegistryClassSection">
+                                <VerticalStackLayout Spacing="0">
+                                    <Grid ColumnDefinitions="Auto,*" Padding="16,10,16,6" ColumnSpacing="8" BackgroundColor="#EEF4FB">
+                                        <Label Grid.Column="0" Text="{Binding Code}" Style="{StaticResource SubReg}" />
+                                        <Label Grid.Column="1" Text="{Binding Title}" FontSize="11" TextColor="{StaticResource Muted}" VerticalOptions="Center" />
+                                    </Grid>
+                                    <Grid ColumnDefinitions="1.6*,*,*,*,*" Padding="16,6" ColumnSpacing="12">
+                                        <Label Grid.Column="0" Text="Cluster" Style="{StaticResource ColHeader}" />
+                                        <Label Grid.Column="1" Text="Allotment" Style="{StaticResource ColHeaderNum}" />
+                                        <Label Grid.Column="2" Text="Obligation" Style="{StaticResource ColHeaderNum}" />
+                                        <Label Grid.Column="3" Text="Unobligated" Style="{StaticResource ColHeaderNum}" />
+                                        <Label Grid.Column="4" Text="Unpaid" Style="{StaticResource ColHeaderNum}" />
+                                    </Grid>
+                                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding Lines}" Spacing="0">
+                                        <BindableLayout.ItemTemplate>
+                                            <DataTemplate x:DataType="c:BudgetRegistryRow">
+                                                <Grid ColumnDefinitions="1.6*,*,*,*,*" Padding="16,8" ColumnSpacing="12">
+                                                    <BoxView Grid.ColumnSpan="5" HeightRequest="1" Color="{StaticResource BorderColor}" VerticalOptions="Start" Margin="0,-8,0,0" />
+                                                    <Label Grid.Column="0" Text="{Binding FundClusterCode}" Style="{StaticResource Cell}" />
+                                                    <Label Grid.Column="1" Text="{Binding Allotment, StringFormat='{0:N2}'}" Style="{StaticResource CellNum}" />
+                                                    <Label Grid.Column="2" Text="{Binding Obligation, StringFormat='{0:N2}'}" Style="{StaticResource CellNum}" />
+                                                    <Label Grid.Column="3" Text="{Binding UnobligatedBalance, StringFormat='{0:N2}'}" Style="{StaticResource CellNum}" />
+                                                    <Label Grid.Column="4" Text="{Binding UnpaidObligation, StringFormat='{0:N2}'}" Style="{StaticResource CellNum}" />
+                                                </Grid>
+                                            </DataTemplate>
+                                        </BindableLayout.ItemTemplate>
+                                    </VerticalStackLayout>
+                                    <Grid ColumnDefinitions="1.6*,*,*,*,*" Padding="16,8" ColumnSpacing="12" BackgroundColor="#F8FAFC">
+                                        <BoxView Grid.ColumnSpan="5" HeightRequest="1" Color="{StaticResource Muted}" VerticalOptions="Start" Margin="0,-8,0,0" />
+                                        <Label Grid.Column="0" Text="Subtotal" Style="{StaticResource TotalCell}" />
+                                        <Label Grid.Column="1" Text="{Binding Allotment, StringFormat='{0:N2}'}" Style="{StaticResource TotalCellNum}" />
+                                        <Label Grid.Column="2" Text="{Binding Obligation, StringFormat='{0:N2}'}" Style="{StaticResource TotalCellNum}" />
+                                        <Label Grid.Column="3" Text="{Binding UnobligatedBalance, StringFormat='{0:N2}'}" Style="{StaticResource TotalCellNum}" />
+                                        <Label Grid.Column="4" Text="{Binding UnpaidObligation, StringFormat='{0:N2}'}" Style="{StaticResource TotalCellNum}" />
+                                    </Grid>
+                                </VerticalStackLayout>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
 
-            <!-- RAPAL (Appropriations vs Allotments) -->
-            <VerticalStackLayout IsVisible="{Binding HasRapal}" Spacing="4">
-                <Label Text="RAPAL — Registry of Appropriations &amp; Allotments" FontAttributes="Bold" />
-                <Grid ColumnDefinitions="1.4*,0.8*,*,*,*" Padding="0,2">
-                    <Label Grid.Column="0" Text="Cluster" FontSize="11" FontAttributes="Bold" />
-                    <Label Grid.Column="1" Text="Class" FontSize="11" FontAttributes="Bold" />
-                    <Label Grid.Column="2" Text="Appropriation" FontSize="11" FontAttributes="Bold" HorizontalTextAlignment="End" />
-                    <Label Grid.Column="3" Text="Allotment" FontSize="11" FontAttributes="Bold" HorizontalTextAlignment="End" />
-                    <Label Grid.Column="4" Text="Unallotted" FontSize="11" FontAttributes="Bold" HorizontalTextAlignment="End" />
-                </Grid>
-                <BoxView HeightRequest="1" Color="#E0E0E0" />
-                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Rapal.Lines}" Spacing="0">
-                    <BindableLayout.ItemTemplate>
-                        <DataTemplate x:DataType="c:AppropriationAllotmentRow">
-                            <Grid ColumnDefinitions="1.4*,0.8*,*,*,*" Padding="0,3">
-                                <Label Grid.Column="0" Text="{Binding FundClusterCode}" FontSize="12" />
-                                <Label Grid.Column="1" Text="{Binding ExpenseClass}" FontSize="12" />
-                                <Label Grid.Column="2" Text="{Binding Appropriation, StringFormat='{0:N2}'}" FontSize="12" HorizontalTextAlignment="End" />
-                                <Label Grid.Column="3" Text="{Binding Allotment, StringFormat='{0:N2}'}" FontSize="12" HorizontalTextAlignment="End" />
-                                <Label Grid.Column="4" Text="{Binding UnallottedBalance, StringFormat='{0:N2}'}" FontSize="12" HorizontalTextAlignment="End" />
-                            </Grid>
-                        </DataTemplate>
-                    </BindableLayout.ItemTemplate>
+                    <BoxView HeightRequest="2" Color="{StaticResource Brand}" />
+                    <Grid ColumnDefinitions="1.6*,*,*,*,*" Padding="16,12" ColumnSpacing="12" BackgroundColor="#EEF4FB">
+                        <Label Grid.Column="0" Text="GRAND TOTAL" Style="{StaticResource TotalCell}" />
+                        <Label Grid.Column="1" Text="{Binding BudgetRegistry.Raod.Totals.Allotment, StringFormat='{0:N2}'}" Style="{StaticResource TotalCellNum}" />
+                        <Label Grid.Column="2" Text="{Binding BudgetRegistry.Raod.Totals.Obligation, StringFormat='{0:N2}'}" Style="{StaticResource TotalCellNum}" />
+                        <Label Grid.Column="3" Text="{Binding BudgetRegistry.Raod.Totals.UnobligatedBalance, StringFormat='{0:N2}'}" Style="{StaticResource TotalCellNum}" />
+                        <Label Grid.Column="4" Text="{Binding BudgetRegistry.Raod.Totals.UnpaidObligation, StringFormat='{0:N2}'}" Style="{StaticResource TotalCellNum}" />
+                    </Grid>
                 </VerticalStackLayout>
-                <BoxView HeightRequest="1" Color="#E0E0E0" />
-                <Grid ColumnDefinitions="1.4*,0.8*,*,*,*" Padding="0,3">
-                    <Label Grid.Column="0" Text="Total" FontSize="12" FontAttributes="Bold" />
-                    <Label Grid.Column="2" Text="{Binding Rapal.TotalAppropriation, StringFormat='{0:N2}'}" FontSize="12" FontAttributes="Bold" HorizontalTextAlignment="End" />
-                    <Label Grid.Column="3" Text="{Binding Rapal.TotalAllotment, StringFormat='{0:N2}'}" FontSize="12" FontAttributes="Bold" HorizontalTextAlignment="End" />
-                    <Label Grid.Column="4" Text="{Binding Rapal.TotalUnallotted, StringFormat='{0:N2}'}" FontSize="12" FontAttributes="Bold" HorizontalTextAlignment="End" />
-                </Grid>
-            </VerticalStackLayout>
+            </Border>
 
-            <!-- Trial Balance -->
-            <VerticalStackLayout IsVisible="{Binding HasTrialBalance}" Spacing="4">
-                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                    <Label Grid.Column="0" Text="Trial Balance" FontAttributes="Bold" VerticalOptions="Center" />
-                    <Border Grid.Column="1" Padding="8,2" StrokeShape="RoundRectangle 10"
-                            IsVisible="{Binding TrialBalance.IsBalanced}" BackgroundColor="#E8F5E9" Stroke="#A5D6A7">
-                        <Label Text="Balanced" TextColor="#1B5E20" FontSize="11" />
-                    </Border>
-                </Grid>
-                <Grid ColumnDefinitions="2*,*,*" Padding="0,2">
-                    <Label Grid.Column="0" Text="Account (RCA)" FontSize="11" FontAttributes="Bold" />
-                    <Label Grid.Column="1" Text="Debit" FontSize="11" FontAttributes="Bold" HorizontalTextAlignment="End" />
-                    <Label Grid.Column="2" Text="Credit" FontSize="11" FontAttributes="Bold" HorizontalTextAlignment="End" />
-                </Grid>
-                <BoxView HeightRequest="1" Color="#E0E0E0" />
-                <VerticalStackLayout BindableLayout.ItemsSource="{Binding TrialBalance.Lines}" Spacing="0">
-                    <BindableLayout.ItemTemplate>
-                        <DataTemplate x:DataType="c:TrialBalanceRow">
-                            <Grid ColumnDefinitions="2*,*,*" Padding="0,3">
-                                <Label Grid.Column="0" Text="{Binding Account}" FontSize="12" />
-                                <Label Grid.Column="1" Text="{Binding Debit, StringFormat='{0:N2}'}" FontSize="12" HorizontalTextAlignment="End" />
-                                <Label Grid.Column="2" Text="{Binding Credit, StringFormat='{0:N2}'}" FontSize="12" HorizontalTextAlignment="End" />
-                            </Grid>
-                        </DataTemplate>
-                    </BindableLayout.ItemTemplate>
+            <!-- ════════ RBUD — by object of expenditure (RBUDPS/MOOE/FE/CO) ════════ -->
+            <Border IsVisible="{Binding HasBudgetRegistry}" Style="{StaticResource ReportCard}">
+                <VerticalStackLayout Spacing="0">
+                    <Grid Padding="16,14,16,10" ColumnDefinitions="*,Auto">
+                        <VerticalStackLayout Grid.Column="0" Spacing="2">
+                            <Label Text="RBUD" Style="{StaticResource RegistryTitle}" />
+                            <Label Text="Registry of Budget, Utilization and Disbursements" Style="{StaticResource RegistrySub}" />
+                            <Label Text="Internally Generated / Business-type Funds · Fund Clusters 05–06 · by object of expenditure" Style="{StaticResource RegistrySub}" />
+                        </VerticalStackLayout>
+                        <Button Grid.Column="1" Text="🖨 Print" Padding="12,4" FontSize="12" VerticalOptions="Start"
+                                Command="{Binding PrintRbudCommand}" />
+                    </Grid>
+
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding RbudSections}" Spacing="0">
+                        <BindableLayout.EmptyView>
+                            <Label Text="No budget utilization recorded for this year." TextColor="{StaticResource Muted}" Padding="16,12" />
+                        </BindableLayout.EmptyView>
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="vm:RegistryClassSection">
+                                <VerticalStackLayout Spacing="0">
+                                    <Grid ColumnDefinitions="Auto,*" Padding="16,10,16,6" ColumnSpacing="8" BackgroundColor="#EEF4FB">
+                                        <Label Grid.Column="0" Text="{Binding Code}" Style="{StaticResource SubReg}" />
+                                        <Label Grid.Column="1" Text="{Binding Title}" FontSize="11" TextColor="{StaticResource Muted}" VerticalOptions="Center" />
+                                    </Grid>
+                                    <Grid ColumnDefinitions="1.6*,*,*,*,*" Padding="16,6" ColumnSpacing="12">
+                                        <Label Grid.Column="0" Text="Cluster" Style="{StaticResource ColHeader}" />
+                                        <Label Grid.Column="1" Text="Budget" Style="{StaticResource ColHeaderNum}" />
+                                        <Label Grid.Column="2" Text="Utilization" Style="{StaticResource ColHeaderNum}" />
+                                        <Label Grid.Column="3" Text="Unutilized" Style="{StaticResource ColHeaderNum}" />
+                                        <Label Grid.Column="4" Text="Unpaid" Style="{StaticResource ColHeaderNum}" />
+                                    </Grid>
+                                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding Lines}" Spacing="0">
+                                        <BindableLayout.ItemTemplate>
+                                            <DataTemplate x:DataType="c:BudgetRegistryRow">
+                                                <Grid ColumnDefinitions="1.6*,*,*,*,*" Padding="16,8" ColumnSpacing="12">
+                                                    <BoxView Grid.ColumnSpan="5" HeightRequest="1" Color="{StaticResource BorderColor}" VerticalOptions="Start" Margin="0,-8,0,0" />
+                                                    <Label Grid.Column="0" Text="{Binding FundClusterCode}" Style="{StaticResource Cell}" />
+                                                    <Label Grid.Column="1" Text="{Binding Allotment, StringFormat='{0:N2}'}" Style="{StaticResource CellNum}" />
+                                                    <Label Grid.Column="2" Text="{Binding Obligation, StringFormat='{0:N2}'}" Style="{StaticResource CellNum}" />
+                                                    <Label Grid.Column="3" Text="{Binding UnobligatedBalance, StringFormat='{0:N2}'}" Style="{StaticResource CellNum}" />
+                                                    <Label Grid.Column="4" Text="{Binding UnpaidObligation, StringFormat='{0:N2}'}" Style="{StaticResource CellNum}" />
+                                                </Grid>
+                                            </DataTemplate>
+                                        </BindableLayout.ItemTemplate>
+                                    </VerticalStackLayout>
+                                    <Grid ColumnDefinitions="1.6*,*,*,*,*" Padding="16,8" ColumnSpacing="12" BackgroundColor="#F8FAFC">
+                                        <BoxView Grid.ColumnSpan="5" HeightRequest="1" Color="{StaticResource Muted}" VerticalOptions="Start" Margin="0,-8,0,0" />
+                                        <Label Grid.Column="0" Text="Subtotal" Style="{StaticResource TotalCell}" />
+                                        <Label Grid.Column="1" Text="{Binding Allotment, StringFormat='{0:N2}'}" Style="{StaticResource TotalCellNum}" />
+                                        <Label Grid.Column="2" Text="{Binding Obligation, StringFormat='{0:N2}'}" Style="{StaticResource TotalCellNum}" />
+                                        <Label Grid.Column="3" Text="{Binding UnobligatedBalance, StringFormat='{0:N2}'}" Style="{StaticResource TotalCellNum}" />
+                                        <Label Grid.Column="4" Text="{Binding UnpaidObligation, StringFormat='{0:N2}'}" Style="{StaticResource TotalCellNum}" />
+                                    </Grid>
+                                </VerticalStackLayout>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+
+                    <BoxView HeightRequest="2" Color="{StaticResource Brand}" />
+                    <Grid ColumnDefinitions="1.6*,*,*,*,*" Padding="16,12" ColumnSpacing="12" BackgroundColor="#EEF4FB">
+                        <Label Grid.Column="0" Text="GRAND TOTAL" Style="{StaticResource TotalCell}" />
+                        <Label Grid.Column="1" Text="{Binding BudgetRegistry.Rbud.Totals.Allotment, StringFormat='{0:N2}'}" Style="{StaticResource TotalCellNum}" />
+                        <Label Grid.Column="2" Text="{Binding BudgetRegistry.Rbud.Totals.Obligation, StringFormat='{0:N2}'}" Style="{StaticResource TotalCellNum}" />
+                        <Label Grid.Column="3" Text="{Binding BudgetRegistry.Rbud.Totals.UnobligatedBalance, StringFormat='{0:N2}'}" Style="{StaticResource TotalCellNum}" />
+                        <Label Grid.Column="4" Text="{Binding BudgetRegistry.Rbud.Totals.UnpaidObligation, StringFormat='{0:N2}'}" Style="{StaticResource TotalCellNum}" />
+                    </Grid>
                 </VerticalStackLayout>
-                <BoxView HeightRequest="1" Color="#E0E0E0" />
-                <Grid ColumnDefinitions="2*,*,*" Padding="0,3">
-                    <Label Grid.Column="0" Text="Total" FontSize="12" FontAttributes="Bold" />
-                    <Label Grid.Column="1" Text="{Binding TrialBalance.TotalDebit, StringFormat='{0:N2}'}" FontSize="12" FontAttributes="Bold" HorizontalTextAlignment="End" />
-                    <Label Grid.Column="2" Text="{Binding TrialBalance.TotalCredit, StringFormat='{0:N2}'}" FontSize="12" FontAttributes="Bold" HorizontalTextAlignment="End" />
-                </Grid>
-            </VerticalStackLayout>
+            </Border>
+
+            <!-- ════════ RAPAL ════════ -->
+            <Border IsVisible="{Binding HasRapal}" Style="{StaticResource ReportCard}">
+                <VerticalStackLayout Spacing="0">
+                    <Grid Padding="16,14,16,10" ColumnDefinitions="*,Auto">
+                        <VerticalStackLayout Grid.Column="0" Spacing="2">
+                            <Label Text="RAPAL" Style="{StaticResource RegistryTitle}" />
+                            <Label Text="Registry of Appropriations and Allotments" Style="{StaticResource RegistrySub}" />
+                        </VerticalStackLayout>
+                        <Button Grid.Column="1" Text="🖨 Print" Padding="12,4" FontSize="12" VerticalOptions="Start"
+                                Command="{Binding PrintRapalCommand}" />
+                    </Grid>
+                    <Grid ColumnDefinitions="1.3*,0.8*,*,*,*" Padding="16,10" ColumnSpacing="12" BackgroundColor="#F1F5F9">
+                        <Label Grid.Column="0" Text="Cluster" Style="{StaticResource ColHeader}" />
+                        <Label Grid.Column="1" Text="Class" Style="{StaticResource ColHeader}" />
+                        <Label Grid.Column="2" Text="Appropriation" Style="{StaticResource ColHeaderNum}" />
+                        <Label Grid.Column="3" Text="Allotment" Style="{StaticResource ColHeaderNum}" />
+                        <Label Grid.Column="4" Text="Unallotted" Style="{StaticResource ColHeaderNum}" />
+                    </Grid>
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding Rapal.Lines}" Spacing="0">
+                        <BindableLayout.EmptyView>
+                            <Label Text="No appropriations recorded for this year." TextColor="{StaticResource Muted}" Padding="16,12" />
+                        </BindableLayout.EmptyView>
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="c:AppropriationAllotmentRow">
+                                <Grid ColumnDefinitions="1.3*,0.8*,*,*,*" Padding="16,10" ColumnSpacing="12">
+                                    <BoxView Grid.ColumnSpan="5" HeightRequest="1" Color="{StaticResource BorderColor}" VerticalOptions="Start" Margin="0,-10,0,0" />
+                                    <Label Grid.Column="0" Text="{Binding FundClusterCode}" Style="{StaticResource Cell}" />
+                                    <Label Grid.Column="1" Text="{Binding ExpenseClass}" Style="{StaticResource Cell}" />
+                                    <Label Grid.Column="2" Text="{Binding Appropriation, StringFormat='{0:N2}'}" Style="{StaticResource CellNum}" />
+                                    <Label Grid.Column="3" Text="{Binding Allotment, StringFormat='{0:N2}'}" Style="{StaticResource CellNum}" />
+                                    <Label Grid.Column="4" Text="{Binding UnallottedBalance, StringFormat='{0:N2}'}" Style="{StaticResource CellNum}" />
+                                </Grid>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                    <BoxView HeightRequest="2" Color="{StaticResource Brand}" />
+                    <Grid ColumnDefinitions="1.3*,0.8*,*,*,*" Padding="16,12" ColumnSpacing="12" BackgroundColor="#F8FAFC">
+                        <Label Grid.Column="0" Grid.ColumnSpan="2" Text="TOTAL" Style="{StaticResource TotalCell}" />
+                        <Label Grid.Column="2" Text="{Binding Rapal.TotalAppropriation, StringFormat='{0:N2}'}" Style="{StaticResource TotalCellNum}" />
+                        <Label Grid.Column="3" Text="{Binding Rapal.TotalAllotment, StringFormat='{0:N2}'}" Style="{StaticResource TotalCellNum}" />
+                        <Label Grid.Column="4" Text="{Binding Rapal.TotalUnallotted, StringFormat='{0:N2}'}" Style="{StaticResource TotalCellNum}" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- ════════ SAAODB (FAR No. 1) ════════ -->
+            <Border IsVisible="{Binding HasSaaodb}" Style="{StaticResource ReportCard}">
+                <VerticalStackLayout Spacing="0">
+                    <Grid Padding="16,14,16,10" ColumnDefinitions="*,Auto">
+                        <VerticalStackLayout Grid.Column="0" Spacing="2">
+                            <Label Text="SAAODB — FAR No. 1" Style="{StaticResource RegistryTitle}" />
+                            <Label Text="Statement of Appropriations, Allotments, Obligations, Disbursements and Balances" Style="{StaticResource RegistrySub}" />
+                        </VerticalStackLayout>
+                        <Button Grid.Column="1" Text="🖨 Print" Padding="12,4" FontSize="12" VerticalOptions="Start"
+                                Command="{Binding PrintSaaodbCommand}" />
+                    </Grid>
+                    <Grid ColumnDefinitions="0.9*,0.7*,*,*,*,*,*" Padding="16,10" ColumnSpacing="10" BackgroundColor="#F1F5F9">
+                        <Label Grid.Column="0" Text="Cluster" Style="{StaticResource ColHeader}" />
+                        <Label Grid.Column="1" Text="Class" Style="{StaticResource ColHeader}" />
+                        <Label Grid.Column="2" Text="Appropriation" Style="{StaticResource ColHeaderNum}" />
+                        <Label Grid.Column="3" Text="Allotment" Style="{StaticResource ColHeaderNum}" />
+                        <Label Grid.Column="4" Text="Obligation" Style="{StaticResource ColHeaderNum}" />
+                        <Label Grid.Column="5" Text="Disbursement" Style="{StaticResource ColHeaderNum}" />
+                        <Label Grid.Column="6" Text="Unobligated" Style="{StaticResource ColHeaderNum}" />
+                    </Grid>
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding Saaodb}" Spacing="0">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="vm:SaaodbRow">
+                                <Grid ColumnDefinitions="0.9*,0.7*,*,*,*,*,*" Padding="16,9" ColumnSpacing="10">
+                                    <BoxView Grid.ColumnSpan="7" HeightRequest="1" Color="{StaticResource BorderColor}" VerticalOptions="Start" Margin="0,-9,0,0" />
+                                    <Label Grid.Column="0" Text="{Binding FundClusterCode}" Style="{StaticResource Cell}" />
+                                    <Label Grid.Column="1" Text="{Binding ExpenseClass}" Style="{StaticResource Cell}" />
+                                    <Label Grid.Column="2" Text="{Binding Appropriation, StringFormat='{0:N2}'}" Style="{StaticResource CellNum}" />
+                                    <Label Grid.Column="3" Text="{Binding Allotment, StringFormat='{0:N2}'}" Style="{StaticResource CellNum}" />
+                                    <Label Grid.Column="4" Text="{Binding Obligation, StringFormat='{0:N2}'}" Style="{StaticResource CellNum}" />
+                                    <Label Grid.Column="5" Text="{Binding Disbursement, StringFormat='{0:N2}'}" Style="{StaticResource CellNum}" />
+                                    <Label Grid.Column="6" Text="{Binding UnobligatedAllotment, StringFormat='{0:N2}'}" Style="{StaticResource CellNum}" />
+                                </Grid>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                    <BoxView HeightRequest="2" Color="{StaticResource Brand}" />
+                    <Grid ColumnDefinitions="0.9*,0.7*,*,*,*,*,*" Padding="16,12" ColumnSpacing="10" BackgroundColor="#F8FAFC"
+                          BindingContext="{Binding SaaodbTotal}" x:DataType="vm:SaaodbRow">
+                        <Label Grid.Column="0" Grid.ColumnSpan="2" Text="TOTAL" Style="{StaticResource TotalCell}" />
+                        <Label Grid.Column="2" Text="{Binding Appropriation, StringFormat='{0:N2}'}" Style="{StaticResource TotalCellNum}" />
+                        <Label Grid.Column="3" Text="{Binding Allotment, StringFormat='{0:N2}'}" Style="{StaticResource TotalCellNum}" />
+                        <Label Grid.Column="4" Text="{Binding Obligation, StringFormat='{0:N2}'}" Style="{StaticResource TotalCellNum}" />
+                        <Label Grid.Column="5" Text="{Binding Disbursement, StringFormat='{0:N2}'}" Style="{StaticResource TotalCellNum}" />
+                        <Label Grid.Column="6" Text="{Binding UnobligatedAllotment, StringFormat='{0:N2}'}" Style="{StaticResource TotalCellNum}" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- ════════ SCBAA ════════ -->
+            <Border IsVisible="{Binding HasScbaa}" Style="{StaticResource ReportCard}">
+                <VerticalStackLayout Spacing="0">
+                    <Grid Padding="16,14,16,10" ColumnDefinitions="*,Auto">
+                        <VerticalStackLayout Grid.Column="0" Spacing="2">
+                            <Label Text="SCBAA" Style="{StaticResource RegistryTitle}" />
+                            <Label Text="Statement of Comparison of Budget and Actual Amounts" Style="{StaticResource RegistrySub}" />
+                            <Label Text="Budget (appropriation) vs actual (disbursement)" Style="{StaticResource RegistrySub}" />
+                        </VerticalStackLayout>
+                        <Button Grid.Column="1" Text="🖨 Print" Padding="12,4" FontSize="12" VerticalOptions="Start"
+                                Command="{Binding PrintScbaaCommand}" />
+                    </Grid>
+                    <Grid ColumnDefinitions="1.2*,0.9*,*,*,*" Padding="16,10" ColumnSpacing="12" BackgroundColor="#F1F5F9">
+                        <Label Grid.Column="0" Text="Cluster" Style="{StaticResource ColHeader}" />
+                        <Label Grid.Column="1" Text="Class" Style="{StaticResource ColHeader}" />
+                        <Label Grid.Column="2" Text="Budget" Style="{StaticResource ColHeaderNum}" />
+                        <Label Grid.Column="3" Text="Actual" Style="{StaticResource ColHeaderNum}" />
+                        <Label Grid.Column="4" Text="Difference" Style="{StaticResource ColHeaderNum}" />
+                    </Grid>
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding Scbaa}" Spacing="0">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="vm:ScbaaRow">
+                                <Grid ColumnDefinitions="1.2*,0.9*,*,*,*" Padding="16,9" ColumnSpacing="12">
+                                    <BoxView Grid.ColumnSpan="5" HeightRequest="1" Color="{StaticResource BorderColor}" VerticalOptions="Start" Margin="0,-9,0,0" />
+                                    <Label Grid.Column="0" Text="{Binding FundClusterCode}" Style="{StaticResource Cell}" />
+                                    <Label Grid.Column="1" Text="{Binding ExpenseClass}" Style="{StaticResource Cell}" />
+                                    <Label Grid.Column="2" Text="{Binding Budget, StringFormat='{0:N2}'}" Style="{StaticResource CellNum}" />
+                                    <Label Grid.Column="3" Text="{Binding Actual, StringFormat='{0:N2}'}" Style="{StaticResource CellNum}" />
+                                    <Label Grid.Column="4" Text="{Binding Difference, StringFormat='{0:N2}'}" Style="{StaticResource CellNum}" />
+                                </Grid>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                    <BoxView HeightRequest="2" Color="{StaticResource Brand}" />
+                    <Grid ColumnDefinitions="1.2*,0.9*,*,*,*" Padding="16,12" ColumnSpacing="12" BackgroundColor="#F8FAFC"
+                          BindingContext="{Binding ScbaaTotal}" x:DataType="vm:ScbaaRow">
+                        <Label Grid.Column="0" Grid.ColumnSpan="2" Text="TOTAL" Style="{StaticResource TotalCell}" />
+                        <Label Grid.Column="2" Text="{Binding Budget, StringFormat='{0:N2}'}" Style="{StaticResource TotalCellNum}" />
+                        <Label Grid.Column="3" Text="{Binding Actual, StringFormat='{0:N2}'}" Style="{StaticResource TotalCellNum}" />
+                        <Label Grid.Column="4" Text="{Binding Difference, StringFormat='{0:N2}'}" Style="{StaticResource TotalCellNum}" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- ════════ Trial Balance ════════ -->
+            <Border IsVisible="{Binding HasTrialBalance}" Style="{StaticResource ReportCard}">
+                <VerticalStackLayout Spacing="0">
+                    <Grid Padding="16,14,16,10" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                        <VerticalStackLayout Grid.Column="0" Spacing="2">
+                            <Label Text="Trial Balance" Style="{StaticResource RegistryTitle}" />
+                            <Label Text="Pre-closing — debits and credits by RCA account" Style="{StaticResource RegistrySub}" />
+                        </VerticalStackLayout>
+                        <Border Grid.Column="1" Padding="10,3" StrokeShape="RoundRectangle 12" VerticalOptions="Center"
+                                IsVisible="{Binding TrialBalance.IsBalanced}" BackgroundColor="#E8F5E9" Stroke="#A5D6A7">
+                            <Label Text="✓ Balanced" TextColor="#1B5E20" FontSize="11" FontAttributes="Bold" />
+                        </Border>
+                        <Button Grid.Column="2" Text="🖨 Print" Padding="12,4" FontSize="12" VerticalOptions="Start"
+                                Command="{Binding PrintTrialBalanceCommand}" />
+                    </Grid>
+                    <Grid ColumnDefinitions="2*,*,*" Padding="16,10" ColumnSpacing="12" BackgroundColor="#F1F5F9">
+                        <Label Grid.Column="0" Text="Account (RCA)" Style="{StaticResource ColHeader}" />
+                        <Label Grid.Column="1" Text="Debit" Style="{StaticResource ColHeaderNum}" />
+                        <Label Grid.Column="2" Text="Credit" Style="{StaticResource ColHeaderNum}" />
+                    </Grid>
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding TrialBalance.Lines}" Spacing="0">
+                        <BindableLayout.EmptyView>
+                            <Label Text="No ledger entries for this year." TextColor="{StaticResource Muted}" Padding="16,12" />
+                        </BindableLayout.EmptyView>
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="c:TrialBalanceRow">
+                                <Grid ColumnDefinitions="2*,*,*" Padding="16,10" ColumnSpacing="12">
+                                    <BoxView Grid.ColumnSpan="3" HeightRequest="1" Color="{StaticResource BorderColor}" VerticalOptions="Start" Margin="0,-10,0,0" />
+                                    <Label Grid.Column="0" Text="{Binding Account}" Style="{StaticResource Cell}" />
+                                    <Label Grid.Column="1" Text="{Binding Debit, StringFormat='{0:N2}'}" Style="{StaticResource CellNum}" />
+                                    <Label Grid.Column="2" Text="{Binding Credit, StringFormat='{0:N2}'}" Style="{StaticResource CellNum}" />
+                                </Grid>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                    <BoxView HeightRequest="2" Color="{StaticResource Brand}" />
+                    <Grid ColumnDefinitions="2*,*,*" Padding="16,12" ColumnSpacing="12" BackgroundColor="#F8FAFC">
+                        <Label Grid.Column="0" Text="TOTAL" Style="{StaticResource TotalCell}" />
+                        <Label Grid.Column="1" Text="{Binding TrialBalance.TotalDebit, StringFormat='{0:N2}'}" Style="{StaticResource TotalCellNum}" />
+                        <Label Grid.Column="2" Text="{Binding TrialBalance.TotalCredit, StringFormat='{0:N2}'}" Style="{StaticResource TotalCellNum}" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- ════════ General-Purpose Financial Statements (GAM/PPSAS) ════════ -->
+            <Label Text="Financial Statements (GAM / PPSAS)" FontSize="15" FontAttributes="Bold" TextColor="{StaticResource Brand}" Margin="0,8,0,0"
+                   IsVisible="{Binding HasFinancialStatements}" />
+
+            <!-- ════════ Statement of Financial Position ════════ -->
+            <Border IsVisible="{Binding HasFinancialStatements}" Style="{StaticResource ReportCard}">
+                <VerticalStackLayout Spacing="0">
+                    <Grid Padding="16,14,16,10" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                        <VerticalStackLayout Grid.Column="0" Spacing="2">
+                            <Label Text="Statement of Financial Position" Style="{StaticResource RegistryTitle}" />
+                            <Label Text="Assets = Liabilities + Net Assets/Equity" Style="{StaticResource RegistrySub}" />
+                        </VerticalStackLayout>
+                        <Border Grid.Column="1" Padding="10,3" StrokeShape="RoundRectangle 12" VerticalOptions="Center"
+                                IsVisible="{Binding FinancialStatements.Position.IsBalanced}" BackgroundColor="#E8F5E9" Stroke="#A5D6A7">
+                            <Label Text="✓ Balanced" TextColor="#1B5E20" FontSize="11" FontAttributes="Bold" />
+                        </Border>
+                        <Button Grid.Column="2" Text="🖨 Print" Padding="12,4" FontSize="12" VerticalOptions="Start"
+                                Command="{Binding PrintFinancialPositionCommand}" />
+                    </Grid>
+                    <Grid ColumnDefinitions="*,*,*" Padding="16,8" ColumnSpacing="14" BackgroundColor="#F8FAFC">
+                        <VerticalStackLayout Grid.Column="0" Spacing="1">
+                            <Label Text="TOTAL ASSETS" Style="{StaticResource ColHeader}" />
+                            <Label Text="{Binding FinancialStatements.Position.TotalAssets, StringFormat='{0:N2}'}" FontSize="15" FontAttributes="Bold" TextColor="{StaticResource Primary}" />
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Column="1" Spacing="1">
+                            <Label Text="TOTAL LIABILITIES" Style="{StaticResource ColHeader}" />
+                            <Label Text="{Binding FinancialStatements.Position.TotalLiabilities, StringFormat='{0:N2}'}" FontSize="15" FontAttributes="Bold" />
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Column="2" Spacing="1">
+                            <Label Text="NET ASSETS / EQUITY" Style="{StaticResource ColHeader}" />
+                            <Label Text="{Binding FinancialStatements.Position.TotalEquity, StringFormat='{0:N2}'}" FontSize="15" FontAttributes="Bold" />
+                        </VerticalStackLayout>
+                    </Grid>
+                    <Grid ColumnDefinitions="*,*" Padding="16,8" ColumnSpacing="14">
+                        <Label Grid.Column="0" Text="Assets" Style="{StaticResource SubReg}" />
+                        <Label Grid.Column="1" Text="Liabilities &amp; Equity" Style="{StaticResource SubReg}" />
+                    </Grid>
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="14" Padding="16,0,16,12">
+                        <VerticalStackLayout Grid.Column="0" BindableLayout.ItemsSource="{Binding FinancialStatements.Position.Assets}" Spacing="0">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="c:FsLine">
+                                    <Grid ColumnDefinitions="*,Auto" Padding="0,4">
+                                        <Label Grid.Column="0" Text="{Binding Account}" Style="{StaticResource Cell}" />
+                                        <Label Grid.Column="1" Text="{Binding Amount, StringFormat='{0:N2}'}" Style="{StaticResource CellNum}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Column="1" Spacing="0">
+                            <VerticalStackLayout BindableLayout.ItemsSource="{Binding FinancialStatements.Position.Liabilities}" Spacing="0">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="c:FsLine">
+                                        <Grid ColumnDefinitions="*,Auto" Padding="0,4">
+                                            <Label Grid.Column="0" Text="{Binding Account}" Style="{StaticResource Cell}" />
+                                            <Label Grid.Column="1" Text="{Binding Amount, StringFormat='{0:N2}'}" Style="{StaticResource CellNum}" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </VerticalStackLayout>
+                            <VerticalStackLayout BindableLayout.ItemsSource="{Binding FinancialStatements.Position.Equity}" Spacing="0">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="c:FsLine">
+                                        <Grid ColumnDefinitions="*,Auto" Padding="0,4">
+                                            <Label Grid.Column="0" Text="{Binding Account}" Style="{StaticResource Cell}" />
+                                            <Label Grid.Column="1" Text="{Binding Amount, StringFormat='{0:N2}'}" Style="{StaticResource CellNum}" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- ════════ Statement of Financial Performance ════════ -->
+            <Border IsVisible="{Binding HasFinancialStatements}" Style="{StaticResource ReportCard}">
+                <VerticalStackLayout Spacing="0">
+                    <Grid Padding="16,14,16,10" ColumnDefinitions="*,Auto">
+                        <VerticalStackLayout Grid.Column="0" Spacing="2">
+                            <Label Text="Statement of Financial Performance" Style="{StaticResource RegistryTitle}" />
+                            <Label Text="Revenue − Expenses = Surplus/(Deficit)" Style="{StaticResource RegistrySub}" />
+                        </VerticalStackLayout>
+                        <Button Grid.Column="1" Text="🖨 Print" Padding="12,4" FontSize="12" VerticalOptions="Start"
+                                Command="{Binding PrintFinancialPerformanceCommand}" />
+                    </Grid>
+                    <Grid ColumnDefinitions="Auto,*" Padding="16,8" ColumnSpacing="8" BackgroundColor="#EEF4FB">
+                        <Label Grid.Column="0" Text="REVENUE" Style="{StaticResource SubReg}" />
+                    </Grid>
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding FinancialStatements.Performance.Revenue}" Spacing="0" Padding="16,0">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="c:FsLine">
+                                <Grid ColumnDefinitions="*,Auto" Padding="0,5">
+                                    <Label Grid.Column="0" Text="{Binding Account}" Style="{StaticResource Cell}" />
+                                    <Label Grid.Column="1" Text="{Binding Amount, StringFormat='{0:N2}'}" Style="{StaticResource CellNum}" />
+                                </Grid>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                    <Grid ColumnDefinitions="*,Auto" Padding="16,6" BackgroundColor="#F8FAFC">
+                        <Label Grid.Column="0" Text="Total Revenue" Style="{StaticResource TotalCell}" />
+                        <Label Grid.Column="1" Text="{Binding FinancialStatements.Performance.TotalRevenue, StringFormat='{0:N2}'}" Style="{StaticResource TotalCellNum}" />
+                    </Grid>
+                    <Grid ColumnDefinitions="Auto,*" Padding="16,8" ColumnSpacing="8" BackgroundColor="#EEF4FB">
+                        <Label Grid.Column="0" Text="LESS: CURRENT OPERATING EXPENSES" Style="{StaticResource SubReg}" />
+                    </Grid>
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding FinancialStatements.Performance.Expenses}" Spacing="0" Padding="16,0">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="c:FsLine">
+                                <Grid ColumnDefinitions="*,Auto" Padding="0,5">
+                                    <Label Grid.Column="0" Text="{Binding Account}" Style="{StaticResource Cell}" />
+                                    <Label Grid.Column="1" Text="{Binding Amount, StringFormat='{0:N2}'}" Style="{StaticResource CellNum}" />
+                                </Grid>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                    <Grid ColumnDefinitions="*,Auto" Padding="16,6" BackgroundColor="#F8FAFC">
+                        <Label Grid.Column="0" Text="Total Current Operating Expenses" Style="{StaticResource TotalCell}" />
+                        <Label Grid.Column="1" Text="{Binding FinancialStatements.Performance.TotalExpenses, StringFormat='{0:N2}'}" Style="{StaticResource TotalCellNum}" />
+                    </Grid>
+                    <BoxView HeightRequest="2" Color="{StaticResource Brand}" />
+                    <Grid ColumnDefinitions="*,Auto" Padding="16,12" BackgroundColor="#EEF4FB">
+                        <Label Grid.Column="0" Text="SURPLUS / (DEFICIT)" Style="{StaticResource TotalCell}" />
+                        <Label Grid.Column="1" Text="{Binding FinancialStatements.Performance.SurplusDeficit, StringFormat='{0:N2}'}" Style="{StaticResource TotalCellNum}" TextColor="{StaticResource Primary}" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- ════════ Statement of Changes in Net Assets/Equity ════════ -->
+            <Border IsVisible="{Binding HasFinancialStatements}" Style="{StaticResource ReportCard}">
+                <VerticalStackLayout Spacing="0">
+                    <Grid Padding="16,14,16,10" ColumnDefinitions="*,Auto">
+                        <VerticalStackLayout Grid.Column="0" Spacing="2">
+                            <Label Text="Statement of Changes in Net Assets/Equity" Style="{StaticResource RegistryTitle}" />
+                            <Label Text="Beginning balance + Surplus/(Deficit) = Ending balance" Style="{StaticResource RegistrySub}" />
+                        </VerticalStackLayout>
+                        <Button Grid.Column="1" Text="🖨 Print" Padding="12,4" FontSize="12" VerticalOptions="Start"
+                                Command="{Binding PrintChangesInEquityCommand}" />
+                    </Grid>
+                    <Grid ColumnDefinitions="*,Auto" Padding="16,8">
+                        <Label Grid.Column="0" Text="Balance, beginning" Style="{StaticResource Cell}" />
+                        <Label Grid.Column="1" Text="{Binding FinancialStatements.Changes.BeginningEquity, StringFormat='{0:N2}'}" Style="{StaticResource CellNum}" />
+                    </Grid>
+                    <Grid ColumnDefinitions="*,Auto" Padding="16,8">
+                        <Label Grid.Column="0" Text="Add/(Less): Surplus/(Deficit) for the period" Style="{StaticResource Cell}" />
+                        <Label Grid.Column="1" Text="{Binding FinancialStatements.Changes.SurplusDeficit, StringFormat='{0:N2}'}" Style="{StaticResource CellNum}" />
+                    </Grid>
+                    <BoxView HeightRequest="2" Color="{StaticResource Brand}" />
+                    <Grid ColumnDefinitions="*,Auto" Padding="16,12" BackgroundColor="#EEF4FB">
+                        <Label Grid.Column="0" Text="Balance, ending" Style="{StaticResource TotalCell}" />
+                        <Label Grid.Column="1" Text="{Binding FinancialStatements.Changes.EndingEquity, StringFormat='{0:N2}'}" Style="{StaticResource TotalCellNum}" TextColor="{StaticResource Primary}" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- ════════ Statement of Cash Flows ════════ -->
+            <Border IsVisible="{Binding HasFinancialStatements}" Style="{StaticResource ReportCard}">
+                <VerticalStackLayout Spacing="0">
+                    <Grid Padding="16,14,16,10" ColumnDefinitions="*,Auto">
+                        <VerticalStackLayout Grid.Column="0" Spacing="2">
+                            <Label Text="Statement of Cash Flows" Style="{StaticResource RegistryTitle}" />
+                            <Label Text="Net movement in Cash and Cash Equivalents" Style="{StaticResource RegistrySub}" />
+                        </VerticalStackLayout>
+                        <Button Grid.Column="1" Text="🖨 Print" Padding="12,4" FontSize="12" VerticalOptions="Start"
+                                Command="{Binding PrintCashFlowsCommand}" />
+                    </Grid>
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding FinancialStatements.CashFlows.CashLines}" Spacing="0" Padding="16,0">
+                        <BindableLayout.EmptyView>
+                            <Label Text="No cash accounts posted for this year." TextColor="{StaticResource Muted}" Padding="0,8" />
+                        </BindableLayout.EmptyView>
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="c:FsLine">
+                                <Grid ColumnDefinitions="*,Auto" Padding="0,5">
+                                    <Label Grid.Column="0" Text="{Binding Account}" Style="{StaticResource Cell}" />
+                                    <Label Grid.Column="1" Text="{Binding Amount, StringFormat='{0:N2}'}" Style="{StaticResource CellNum}" />
+                                </Grid>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                    <BoxView HeightRequest="2" Color="{StaticResource Brand}" />
+                    <Grid ColumnDefinitions="*,Auto" Padding="16,12" BackgroundColor="#EEF4FB">
+                        <Label Grid.Column="0" Text="Net Cash Flow / Ending Cash" Style="{StaticResource TotalCell}" />
+                        <Label Grid.Column="1" Text="{Binding FinancialStatements.CashFlows.NetCashFlow, StringFormat='{0:N2}'}" Style="{StaticResource TotalCellNum}" TextColor="{StaticResource Primary}" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- ════════ Revenue & Accountability Reports ════════ -->
+            <Label Text="Revenue &amp; Accountability Reports" FontSize="15" FontAttributes="Bold" TextColor="{StaticResource Brand}" Margin="0,8,0,0"
+                   IsVisible="{Binding HasRevenue}" />
+
+            <!-- RROR / FAR No. 5 (QRROR) -->
+            <Border IsVisible="{Binding HasRevenue}" Style="{StaticResource ReportCard}">
+                <VerticalStackLayout Spacing="0">
+                    <Grid Padding="16,14,16,10" ColumnDefinitions="*,Auto">
+                        <VerticalStackLayout Grid.Column="0" Spacing="2">
+                            <Label Text="RROR / QRROR — FAR No. 5" Style="{StaticResource RegistryTitle}" />
+                            <Label Text="Registry / Quarterly Report of Revenue and Other Receipts" Style="{StaticResource RegistrySub}" />
+                        </VerticalStackLayout>
+                        <Button Grid.Column="1" Text="🖨 Print" Padding="12,4" FontSize="12" VerticalOptions="Start"
+                                Command="{Binding PrintRevenueCommand}" />
+                    </Grid>
+                    <Grid ColumnDefinitions="2*,*,*,*,*,*" Padding="16,10" ColumnSpacing="10" BackgroundColor="#F1F5F9">
+                        <Label Grid.Column="0" Text="Source of Revenue" Style="{StaticResource ColHeader}" />
+                        <Label Grid.Column="1" Text="1st Qtr" Style="{StaticResource ColHeaderNum}" />
+                        <Label Grid.Column="2" Text="2nd Qtr" Style="{StaticResource ColHeaderNum}" />
+                        <Label Grid.Column="3" Text="3rd Qtr" Style="{StaticResource ColHeaderNum}" />
+                        <Label Grid.Column="4" Text="4th Qtr" Style="{StaticResource ColHeaderNum}" />
+                        <Label Grid.Column="5" Text="Total" Style="{StaticResource ColHeaderNum}" />
+                    </Grid>
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding Revenue.Lines}" Spacing="0">
+                        <BindableLayout.EmptyView>
+                            <Label Text="No revenue recognised for this year." TextColor="{StaticResource Muted}" Padding="16,12" />
+                        </BindableLayout.EmptyView>
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="c:RevenueByQuarterRow">
+                                <Grid ColumnDefinitions="2*,*,*,*,*,*" Padding="16,9" ColumnSpacing="10">
+                                    <BoxView Grid.ColumnSpan="6" HeightRequest="1" Color="{StaticResource BorderColor}" VerticalOptions="Start" Margin="0,-9,0,0" />
+                                    <Label Grid.Column="0" Text="{Binding Account}" Style="{StaticResource Cell}" />
+                                    <Label Grid.Column="1" Text="{Binding Q1, StringFormat='{0:N2}'}" Style="{StaticResource CellNum}" />
+                                    <Label Grid.Column="2" Text="{Binding Q2, StringFormat='{0:N2}'}" Style="{StaticResource CellNum}" />
+                                    <Label Grid.Column="3" Text="{Binding Q3, StringFormat='{0:N2}'}" Style="{StaticResource CellNum}" />
+                                    <Label Grid.Column="4" Text="{Binding Q4, StringFormat='{0:N2}'}" Style="{StaticResource CellNum}" />
+                                    <Label Grid.Column="5" Text="{Binding Total, StringFormat='{0:N2}'}" Style="{StaticResource CellNum}" FontAttributes="Bold" />
+                                </Grid>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                    <BoxView HeightRequest="2" Color="{StaticResource Brand}" />
+                    <Grid ColumnDefinitions="2*,*,*,*,*,*" Padding="16,12" ColumnSpacing="10" BackgroundColor="#F8FAFC">
+                        <Label Grid.Column="0" Text="TOTAL" Style="{StaticResource TotalCell}" />
+                        <Label Grid.Column="1" Text="{Binding Revenue.TotalQ1, StringFormat='{0:N2}'}" Style="{StaticResource TotalCellNum}" />
+                        <Label Grid.Column="2" Text="{Binding Revenue.TotalQ2, StringFormat='{0:N2}'}" Style="{StaticResource TotalCellNum}" />
+                        <Label Grid.Column="3" Text="{Binding Revenue.TotalQ3, StringFormat='{0:N2}'}" Style="{StaticResource TotalCellNum}" />
+                        <Label Grid.Column="4" Text="{Binding Revenue.TotalQ4, StringFormat='{0:N2}'}" Style="{StaticResource TotalCellNum}" />
+                        <Label Grid.Column="5" Text="{Binding Revenue.GrandTotal, StringFormat='{0:N2}'}" Style="{StaticResource TotalCellNum}" TextColor="{StaticResource Primary}" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- FAR No. 4 — Monthly Report of Disbursements (by allotment class) -->
+            <Border IsVisible="{Binding HasMonthlyDisbursements}" Style="{StaticResource ReportCard}">
+                <VerticalStackLayout Spacing="0">
+                    <Grid Padding="16,14,16,10" ColumnDefinitions="*,Auto">
+                        <VerticalStackLayout Grid.Column="0" Spacing="2">
+                            <Label Text="FAR No. 4 — Monthly Report of Disbursements" Style="{StaticResource RegistryTitle}" />
+                            <Label Text="Disbursements by allotment class (MDS Checks under NCA)" Style="{StaticResource RegistrySub}" />
+                        </VerticalStackLayout>
+                        <Button Grid.Column="1" Text="🖨 Print" Padding="12,4" FontSize="12" VerticalOptions="Start"
+                                Command="{Binding PrintMonthlyDisbursementsCommand}" />
+                    </Grid>
+                    <Grid ColumnDefinitions="2*,*,*,*,*,*" Padding="16,10" ColumnSpacing="10" BackgroundColor="#F1F5F9">
+                        <Label Grid.Column="0" Text="Particulars" Style="{StaticResource ColHeader}" />
+                        <Label Grid.Column="1" Text="PS" Style="{StaticResource ColHeaderNum}" />
+                        <Label Grid.Column="2" Text="MOOE" Style="{StaticResource ColHeaderNum}" />
+                        <Label Grid.Column="3" Text="FinEx" Style="{StaticResource ColHeaderNum}" />
+                        <Label Grid.Column="4" Text="CO" Style="{StaticResource ColHeaderNum}" />
+                        <Label Grid.Column="5" Text="Total" Style="{StaticResource ColHeaderNum}" />
+                    </Grid>
+                    <Grid ColumnDefinitions="2*,*,*,*,*,*" Padding="16,9" ColumnSpacing="10">
+                        <BoxView Grid.ColumnSpan="6" HeightRequest="1" Color="{StaticResource BorderColor}" VerticalOptions="Start" Margin="0,-9,0,0" />
+                        <Label Grid.Column="0" Text="MDS Checks Issued (under NCA)" Style="{StaticResource Cell}" />
+                        <Label Grid.Column="1" Text="{Binding MonthlyDisbursements.Ps, StringFormat='{0:N2}'}" Style="{StaticResource CellNum}" />
+                        <Label Grid.Column="2" Text="{Binding MonthlyDisbursements.Mooe, StringFormat='{0:N2}'}" Style="{StaticResource CellNum}" />
+                        <Label Grid.Column="3" Text="{Binding MonthlyDisbursements.FinEx, StringFormat='{0:N2}'}" Style="{StaticResource CellNum}" />
+                        <Label Grid.Column="4" Text="{Binding MonthlyDisbursements.Co, StringFormat='{0:N2}'}" Style="{StaticResource CellNum}" />
+                        <Label Grid.Column="5" Text="{Binding MonthlyDisbursements.Total, StringFormat='{0:N2}'}" Style="{StaticResource CellNum}" FontAttributes="Bold" />
+                    </Grid>
+                    <BoxView HeightRequest="2" Color="{StaticResource Brand}" />
+                    <Grid ColumnDefinitions="2*,*,*,*,*,*" Padding="16,12" ColumnSpacing="10" BackgroundColor="#F8FAFC">
+                        <Label Grid.Column="0" Text="GRAND TOTAL" Style="{StaticResource TotalCell}" />
+                        <Label Grid.Column="1" Text="{Binding MonthlyDisbursements.Ps, StringFormat='{0:N2}'}" Style="{StaticResource TotalCellNum}" />
+                        <Label Grid.Column="2" Text="{Binding MonthlyDisbursements.Mooe, StringFormat='{0:N2}'}" Style="{StaticResource TotalCellNum}" />
+                        <Label Grid.Column="3" Text="{Binding MonthlyDisbursements.FinEx, StringFormat='{0:N2}'}" Style="{StaticResource TotalCellNum}" />
+                        <Label Grid.Column="4" Text="{Binding MonthlyDisbursements.Co, StringFormat='{0:N2}'}" Style="{StaticResource TotalCellNum}" />
+                        <Label Grid.Column="5" Text="{Binding MonthlyDisbursements.Total, StringFormat='{0:N2}'}" Style="{StaticResource TotalCellNum}" TextColor="{StaticResource Primary}" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
 
         </VerticalStackLayout>
     </ScrollView>

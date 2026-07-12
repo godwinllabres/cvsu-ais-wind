@@ -94,7 +94,13 @@ public partial class LoginViewModel : ObservableObject
     }
 
     /// <summary>Enter on the editable dev identity (no Frappe token) — for offline UI work or
-    /// when no Frappe server is available. The service must be running its DevHeader scheme.</summary>
+    /// when no Frappe server is available. The service must be running its DevHeader scheme.
+    /// Clears any stale SSO token first: otherwise a leftover token in SecureStorage keeps the
+    /// session in token mode, the app sends a dead Bearer, 401s, and bounces back to login.</summary>
     [RelayCommand]
-    private void ContinueInDevMode() => SignedIn?.Invoke();
+    private void ContinueInDevMode()
+    {
+        _session.ClearTokens();
+        SignedIn?.Invoke();
+    }
 }

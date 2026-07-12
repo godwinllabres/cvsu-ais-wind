@@ -12,5 +12,6 @@ public partial class AppShell : Shell
 		Routing.RegisterRoute("reports", typeof(Views.ReportsPage));
 		Routing.RegisterRoute("budget", typeof(Views.BudgetPage));
 		Routing.RegisterRoute("collections", typeof(Views.CollectionsPage));
+		Routing.RegisterRoute("reportpreview", typeof(Views.ReportPreviewPage));
 	}
 }

@@ -1,4 +1,5 @@
 using CvSU.Ais.Desktop.Services;
+using CvSU.Ais.Desktop.ViewModels;
 using CvSU.Ais.Desktop.Views;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -23,10 +24,21 @@ public partial class App : Application
 		var session = _services.GetRequiredService<Session>();
 		session.RestoreAsync().GetAwaiter().GetResult();
 
-		// Already authenticated (valid token restored) → go straight to the app; otherwise sign in.
-		Page root = session.IsTokenMode
-			? new AppShell()
-			: _services.GetRequiredService<LoginPage>();
+		Page root;
+		if (session.IsTokenMode)
+		{
+			// Returning user: token already valid — prime the cache immediately in the background.
+			_ = _services.GetRequiredService<AppStartupService>().PrimeCacheAsync();
+			root = new AppShell();
+		}
+		else
+		{
+			var login = _services.GetRequiredService<LoginPage>();
+			// Fresh sign-in: subscribe via the page's own VM instance (both are transient).
+			if (login.BindingContext is LoginViewModel loginVm)
+				loginVm.SignedIn += () => _ = _services.GetRequiredService<AppStartupService>().PrimeCacheAsync();
+			root = login;
+		}
 
 		return new Window(root)
 		{

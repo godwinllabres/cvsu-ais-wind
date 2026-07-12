@@ -10,21 +10,37 @@ namespace CvSU.Ais.Desktop.ViewModels;
 /// year. Pure reads (parallel <see cref="Task.WhenAll(System.Threading.Tasks.Task[])"/>),
 /// cache-through so the registries browse offline. Derived figures (UnobligatedBalance,
 /// IsBalanced, …) are computed on the shared contract records, so they match the web exactly.</summary>
-public partial class ReportsViewModel(AisApiClient api) : ObservableObject
+public partial class ReportsViewModel(AisApiClient api, ReportPrinter printer) : ObservableObject
 {
+    private readonly ReportPrinter _printer = printer;
+
     [ObservableProperty] public partial int FiscalYear { get; set; } = DateTime.UtcNow.Year;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasBudgetRegistry))]
+    [NotifyPropertyChangedFor(nameof(HasBudgetRegistry), nameof(RaodSections), nameof(RbudSections),
+        nameof(Saaodb), nameof(HasSaaodb), nameof(Scbaa), nameof(HasScbaa))]
     public partial BudgetRegistryReport? BudgetRegistry { get; set; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasRapal))]
+    [NotifyPropertyChangedFor(nameof(HasRapal), nameof(Saaodb), nameof(HasSaaodb),
+        nameof(Scbaa), nameof(HasScbaa))]
     public partial AppropriationAllotmentReport? Rapal { get; set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasTrialBalance))]
     public partial TrialBalanceReport? TrialBalance { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasFinancialStatements))]
+    public partial FinancialStatementsReport? FinancialStatements { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasRevenue))]
+    public partial RevenueReport? Revenue { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasMonthlyDisbursements))]
+    public partial MonthlyDisbursementReport? MonthlyDisbursements { get; set; }
 
     [ObservableProperty] public partial bool IsBusy { get; set; }
 
@@ -39,6 +55,9 @@ public partial class ReportsViewModel(AisApiClient api) : ObservableObject
     public bool HasBudgetRegistry => BudgetRegistry is not null;
     public bool HasRapal => Rapal is not null;
     public bool HasTrialBalance => TrialBalance is not null;
+    public bool HasFinancialStatements => FinancialStatements is not null;
+    public bool HasRevenue => Revenue is not null;
+    public bool HasMonthlyDisbursements => MonthlyDisbursements is not null;
     public bool HasError => !string.IsNullOrEmpty(Error);
     public bool HasStaleNotice => !string.IsNullOrEmpty(StaleNotice);
 
@@ -53,18 +72,27 @@ public partial class ReportsViewModel(AisApiClient api) : ObservableObject
             var budgetTask = api.GetBudgetRegistryAsync(year);
             var rapalTask = api.GetRapalAsync(year);
             var trialTask = api.GetTrialBalanceAsync(year);
-            await Task.WhenAll(budgetTask, rapalTask, trialTask);
+            var fsTask = api.GetFinancialStatementsAsync(year);
+            var revTask = api.GetRevenueAsync(year);
+            var far4Task = api.GetMonthlyDisbursementsAsync(year);
+            await Task.WhenAll(budgetTask, rapalTask, trialTask, fsTask, revTask, far4Task);
 
             var budget = await budgetTask;
             var rapal = await rapalTask;
             var trial = await trialTask;
+            var fs = await fsTask;
+            var rev = await revTask;
+            var far4 = await far4Task;
 
             BudgetRegistry = budget.Value;
             Rapal = rapal.Value;
             TrialBalance = trial.Value;
+            FinancialStatements = fs.Value;
+            Revenue = rev.Value;
+            MonthlyDisbursements = far4.Value;
 
-            var fromCache = budget.FromCache || rapal.FromCache || trial.FromCache;
-            var oldest = new[] { budget.FetchedAtUtc, rapal.FetchedAtUtc, trial.FetchedAtUtc }
+            var fromCache = budget.FromCache || rapal.FromCache || trial.FromCache || fs.FromCache || rev.FromCache || far4.FromCache;
+            var oldest = new[] { budget.FetchedAtUtc, rapal.FetchedAtUtc, trial.FetchedAtUtc, fs.FetchedAtUtc, rev.FetchedAtUtc, far4.FetchedAtUtc }
                 .Where(t => t is not null).Min();
             StaleNotice = fromCache
                 ? $"Showing cached data — last synced {RelativeTime.Format(oldest)} (offline)."
